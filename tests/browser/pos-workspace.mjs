@@ -29,6 +29,51 @@ let browser;const errors=[];
 try{
  for(let n=0;n<100;n++){try{if((await fetch('http://127.0.0.1:4179')).ok)break;}catch{}if(n===99)throw Error(logs);await new Promise(r=>setTimeout(r,200));}
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}: {})});const page=await browser.newPage({viewport:{width:1440,height:900}});page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:4179');await page.getByRole('heading',{name:'Current order'}).waitFor();
+ // Diagnostic-only preflight: collect every configured viewport before the
+ // unchanged assertions below can stop at the first failure. No styles change.
+ const layoutDiagnostics=[];
+ for(const [width,height] of [[1440,900],[1280,720],[1280,682],[1024,768],[1024,620],[390,844]]){
+  await page.setViewportSize({width,height});await page.waitForTimeout(150);
+  const measurement=await page.evaluate(()=>{
+   const bounds=el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height};};
+   const describe=el=>{
+    if(!el)return null;const s=getComputedStyle(el);
+    return {tag:el.tagName,className:el.className,bounds:bounds(el),clientHeight:el.clientHeight,scrollHeight:el.scrollHeight,
+     display:s.display,overflowY:s.overflowY,boxSizing:s.boxSizing,minHeight:s.minHeight,maxHeight:s.maxHeight,
+     paddingTop:s.paddingTop,paddingBottom:s.paddingBottom,marginTop:s.marginTop,marginBottom:s.marginBottom,
+     borderTopWidth:s.borderTopWidth,borderBottomWidth:s.borderBottomWidth,
+     flex:s.flex,gridTemplateRows:s.gridTemplateRows,rowGap:s.rowGap,fontSize:s.fontSize,lineHeight:s.lineHeight};
+   };
+   const button=document.querySelector('.checkout-btn'),panel=document.querySelector('.cart-panel');
+   const empty=document.querySelector('.cart-empty'),region=document.querySelector('.cart-lines');
+   if(!button||!panel||!empty||!region)throw Error('POS diagnostic fixture is missing required elements');
+   const b=bounds(button),p=bounds(panel),e=bounds(empty),r=bounds(region);
+   const ancestors=[];
+   for(let a=button.parentElement;a;a=a.parentElement){
+    const detail=describe(a),v=detail.bounds;
+    const topShortagePx=Math.max(0,v.top-b.top),bottomShortagePx=Math.max(0,b.bottom-v.bottom);
+    ancestors.push({...detail,clipsVertically:/hidden|auto|scroll|clip/.test(detail.overflowY),topShortagePx,bottomShortagePx});
+   }
+   const elements={};
+   for(const selector of ['.topbar','.page-wrap','.page-top','.pos-layout','.cart-panel','.cart-head','.pos-customer-details','.pos-customer-details summary','.cart-lines','.cart-empty','.pos-checkout-footer','.cart-options','.pos-tender','.totals','.checkout-btn','.payment-note'])elements[selector]=describe(document.querySelector(selector));
+   const footer=document.querySelector('.pos-checkout-footer');
+   return {viewport:{width:innerWidth,height:innerHeight},state:'empty',
+    shortage:{checkoutAbovePanelPx:Math.max(0,p.top-b.top),checkoutBelowPanelPx:Math.max(0,b.bottom-p.bottom),
+     checkoutBelowViewportPx:Math.max(0,b.bottom-innerHeight),
+     emptyAboveRegionPx:Math.max(0,r.top-e.top),emptyBelowRegionPx:Math.max(0,e.bottom-r.bottom)},
+    existingAssertionConditions:{checkoutNotClipped:ancestors.every(a=>!a.clipsVertically||(a.topShortagePx<=1&&a.bottomShortagePx<=1)),
+     checkoutAtLeast40px:b.height>=40,checkoutWithinViewport:b.bottom<=innerHeight,
+     emptyMessageContained:e.top>=r.top-1&&e.bottom<=r.bottom+1},
+    elements,footerChildren:footer?[...footer.children].map(describe):[],buttonAncestors:ancestors};
+  });
+  layoutDiagnostics.push(measurement);
+  console.log('POS_LAYOUT_SUMMARY '+JSON.stringify({viewport:measurement.viewport,shortage:measurement.shortage,conditions:measurement.existingAssertionConditions}));
+  await writeFile(output+'/layout-measurements.json',JSON.stringify(layoutDiagnostics,null,2));
+  await page.screenshot({path:`${output}/pos-diagnostic-empty-${width}-${height}.png`,fullPage:true});
+ }
+ console.log('POS_LAYOUT_MEASUREMENTS '+JSON.stringify(layoutDiagnostics));
+ // Restore the original initial viewport; retain every existing assertion below.
+ await page.setViewportSize({width:1440,height:900});await page.waitForTimeout(150);
  // A button may be inside the viewport yet clipped by an overflow:hidden panel.
  const assertCheckout=async(label)=>{
   const result=await page.locator('.checkout-btn').evaluate(button=>{
