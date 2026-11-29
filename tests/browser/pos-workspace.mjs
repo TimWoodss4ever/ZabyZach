@@ -75,6 +75,7 @@ try{
  // Restore the original initial viewport; retain every existing assertion below.
  await page.setViewportSize({width:1440,height:900});await page.waitForTimeout(150);
  // A button may be inside the viewport yet clipped by an overflow:hidden panel.
+ const checkoutDiagnostics=[];
  const assertCheckout=async(label)=>{
   const result=await page.locator('.checkout-btn').evaluate(button=>{
    const r=button.getBoundingClientRect();const clipped=[];
@@ -82,8 +83,22 @@ try{
     const style=getComputedStyle(parent),p=parent.getBoundingClientRect();
     if(/hidden|auto|scroll|clip/.test(style.overflowY)&&(r.top<p.top-1||r.bottom>p.bottom+1))clipped.push(parent.className);
    }
-   return {clipped,bottom:r.bottom,height:r.height,viewport:innerHeight};
+   const parts={};
+   for(const selector of ['.cart-panel','.cart-head','.pos-customer-details','.pos-customer-details summary','.cart-lines','.pos-checkout-footer','.pos-tender','.totals','.pos-rewards-discount','.checkout-btn']){
+    const el=document.querySelector(selector);if(!el){parts[selector]=null;continue;}
+    const b=el.getBoundingClientRect(),s=getComputedStyle(el);
+    parts[selector]={top:b.top,bottom:b.bottom,height:b.height,clientHeight:el.clientHeight,scrollHeight:el.scrollHeight,
+     overflowY:s.overflowY,minHeight:s.minHeight,maxHeight:s.maxHeight,paddingTop:s.paddingTop,paddingBottom:s.paddingBottom,
+     marginTop:s.marginTop,marginBottom:s.marginBottom,gridTemplateRows:s.gridTemplateRows};
+   }
+   return {clipped,bottom:r.bottom,height:r.height,viewport:innerHeight,width:innerWidth,parts};
   });
+  checkoutDiagnostics.push({label,...result});
+  console.log('POS_STATE_LAYOUT '+JSON.stringify({label,...result}));
+  await writeFile(output+'/layout-state-measurements.json',JSON.stringify(checkoutDiagnostics,null,2));
+  if(result.clipped.length||result.height<40||result.bottom>result.viewport){
+   await page.screenshot({path:output+'/pos-failure-'+label.replace(/[^a-z0-9-]+/gi,'-')+'.png',fullPage:true});
+  }
   assert.deepEqual(result.clipped,[],label+': checkout clipped by ancestor');
   assert.ok(result.height>=40,label+': checkout touch target shrank');
   assert.ok(result.bottom<=result.viewport,label+': checkout below viewport');
