@@ -106,6 +106,43 @@ try{
   await page.screenshot({path:`${output}/pos-${width}.png`,fullPage:true});
  }
  await page.setViewportSize({width:1440,height:900});await page.locator('.pos-customer-details summary').click();await page.getByLabel('Rewards phone').fill('8015550123');await page.getByText('Customer found · name filled in below').waitFor();assert.equal(await page.getByLabel('Name to call').inputValue(),'Andrew');await page.getByRole('checkbox',{name:/Use 100 points/}).check();
+ // Additional coverage; every original assertion below remains unchanged.
+ for(const [width,height] of [[1440,900],[1280,720],[1280,682],[1024,768],[1024,620]]){
+  await page.setViewportSize({width,height});await page.waitForTimeout(200);
+  await page.locator('.pos-customer-details').evaluate(el=>el.scrollTop=0);
+  await assertCheckout(`expanded rewards ${width}x${height}`);
+  const summary=await page.locator('.pos-customer-details summary').evaluate(el=>{const r=el.getBoundingClientRect(),p=el.parentElement.getBoundingClientRect();return {top:r.top,bottom:r.bottom,parentTop:p.top,parentBottom:p.bottom};});
+  assert.ok(summary.top>=summary.parentTop-1&&summary.bottom<=summary.parentBottom+1,`rewards summary clipped at ${width}x${height}: ${JSON.stringify(summary)}`);
+  assert.equal(await page.getByRole('checkbox',{name:/Use 100 points/}).isChecked(),true,'resizing must preserve selected POS redemption');
+  await page.screenshot({path:`${output}/pos-expanded-rewards-${width}-${height}.png`,fullPage:true});
+ }
+ await page.setViewportSize({width:390,height:844});
+ await page.getByRole('checkbox',{name:/Use 100 points/}).scrollIntoViewIfNeeded();
+ assert.equal(await page.getByRole('checkbox',{name:/Use 100 points/}).isChecked(),true);
+ await page.getByRole('button',{name:'Complete sale',exact:true}).scrollIntoViewIfNeeded();
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'filled expanded-rewards mobile horizontal overflow');
+ assert.equal(await page.getByRole('button',{name:'Complete sale',exact:true}).isEnabled(),true,'mobile sale control remains usable');
+ await page.screenshot({path:output+'/pos-mobile-filled-expanded-rewards.png',fullPage:true});
+ // Exercise the existing simulated-card controls in the changed compact layout, without another sale.
+ await page.setViewportSize({width:1280,height:720});
+ await page.locator('#pos-payment-method').selectOption('Card (simulated)');
+ const cardFields={'#pos-card-name':'Fixture Customer','#pos-card-number':'4242424242424242','#pos-card-expiry':'12/'+String(new Date().getFullYear()+2).slice(-2),'#pos-card-cvc':'123','#pos-card-zip':'84601'};
+ for(const [selector,value] of Object.entries(cardFields))await page.locator(selector).fill(value);
+ for(const [width,height] of [[1280,720],[1280,682],[1024,768],[1024,620]]){
+  await page.setViewportSize({width,height});await page.waitForTimeout(200);
+  for(const selector of Object.keys(cardFields)){
+   const input=page.locator(selector);await input.scrollIntoViewIfNeeded();
+   const bounds=await input.evaluate(el=>{const r=el.getBoundingClientRect(),parents=[];for(let p=el.parentElement;p;p=p.parentElement){const s=getComputedStyle(p),b=p.getBoundingClientRect();if(/hidden|auto|scroll|clip/.test(s.overflowY)&&(r.top<b.top-1||r.bottom>b.bottom+1))parents.push(p.className);}return {height:r.height,parents};});
+   assert.deepEqual(bounds.parents,[],`card field ${selector} clipped at ${width}x${height}`);
+   assert.ok(bounds.height>=30,'card entry touch target preserved');
+   assert.ok((await input.inputValue()).trim(),'card entry value lost while resizing');
+  }
+  if(width>900)await assertCheckout(`expanded card and rewards ${width}x${height}`);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`card entry horizontal overflow at ${width}x${height}`);
+  assert.equal(await page.getByRole('button',{name:'Complete sale',exact:true}).isEnabled(),true,'valid card entry remains submittable');
+  await page.screenshot({path:`${output}/pos-card-${width}-${height}.png`,fullPage:true});
+ }
+ await page.locator('#pos-payment-method').selectOption('Cash');
  await page.setViewportSize({width:1280,height:682});await assertCheckout('expanded rewards');
  await page.screenshot({path:output+'/pos-rewards.png',fullPage:true});await page.getByRole('button',{name:'Complete sale',exact:true}).click();await page.getByText('TEST-001').first().waitFor();assert.match(await page.locator('.receipt-rewards').innerText(),/Earned 10 points · Balance 30/);assert.equal(await page.evaluate(()=>window.checkoutPayload.p_redeem),true);
  await page.getByRole('button',{name:'Close receipt'}).click();await page.setViewportSize({width:390,height:844});await page.screenshot({path:output+'/pos-mobile.png',fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile horizontal overflow');
