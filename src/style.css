@@ -188,6 +188,11 @@
  /* Let the empty cart fit without pushing the checkout button below its panel. */
  .pos-layout .cart-lines:has(>.cart-empty){min-height:64px}
  .pos-layout .cart-empty{padding-block:2px}
+ /* Short desktop: share the first footer row and recover 12px of whitespace. */
+ .pos-layout .pos-tender{grid-column:auto;max-height:75px;overflow-y:auto}
+ .pos-layout .pos-checkout-footer{padding-block:6px}
+ .pos-layout .pos-checkout-footer>.totals{margin-top:0}
+ .pos-layout .pos-customer-details{min-height:34px}
  .page-wrap:has(>.pos-layout){padding-top:16px}
  .page-wrap:has(>.pos-layout)>.page-top{margin-bottom:12px}
  .pos-layout .cart-head{padding:8px 16px}
