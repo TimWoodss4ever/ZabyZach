@@ -50,7 +50,7 @@
     "src/reporting.ts": "3c1811cee4c27dab67c12d470ea46e9b71bd4eb19ad32cfd2d46f7ad8f94639a",
     "src/scanCode128.ts": "b52197185a819d9874280a23d122482f0350f1afb39c9751430a65c31c34fc85",
     "src/sharedMrp.ts": "a70e3753df9b20535a9de5d4f38a4561ff623bf48309039f3e5c7a01ed3b328e",
-    "src/style.css": "c7dc8533b4605031e67f639cb93d0a2c7c38cf8a5a756826703a15fbfca2ee0c",
+    "src/style.css": "ebaafc1465725fbe73fcf43f1f459ad6aeaea6ad2cf858a88a5d1afadc49b8f6",
     "src/supabase.ts": "fe06f06950a6187eb47352ac645bd5ab3d9a31d6f9eeb36171157024296909e1",
     "src/vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
     "src/workspaceDatabase.ts": "988d8194f20783a3197434faf93cb99cdba3e9c17646d36d0bb2989d6d4e50ee",
