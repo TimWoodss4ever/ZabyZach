@@ -185,6 +185,8 @@
  .page-wrap>.pos-layout{flex:1 1 0;height:auto;min-height:0;grid-template-rows:minmax(0,1fr)}
 }
 @media(min-width:901px) and (max-height:800px){
+ /* Let the empty cart fit without pushing the checkout button below its panel. */
+ .pos-layout .cart-lines:has(>.cart-empty){min-height:64px}
  .page-wrap:has(>.pos-layout){padding-top:16px}
  .page-wrap:has(>.pos-layout)>.page-top{margin-bottom:12px}
  .pos-layout .cart-head{padding:8px 16px}
