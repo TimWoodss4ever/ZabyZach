@@ -185,6 +185,18 @@
  .page-wrap>.pos-layout{flex:1 1 0;height:auto;min-height:0;grid-template-rows:minmax(0,1fr)}
 }
 @media(min-width:901px) and (max-height:800px){
+ /* Let the empty cart fit without pushing the checkout button below its panel. */
+ .pos-layout .cart-lines:has(>.cart-empty){min-height:64px}
+ .pos-layout .cart-empty{padding-block:2px}
+ /* Short desktop: share the first footer row and recover 12px of whitespace. */
+ .pos-layout .pos-tender{grid-column:auto;max-height:75px;overflow-y:auto}
+ .pos-layout .pos-checkout-footer{padding-block:6px}
+ .pos-layout .pos-checkout-footer>.totals{margin-top:0}
+ /* Reserve room for the extra totals row when POS rewards are selected. */
+ .pos-layout .pos-checkout-footer>.totals{padding-block:4px}
+ .pos-layout .totals>div{margin-bottom:2px}
+ .pos-layout .totals .total-row{margin-top:4px;padding-top:4px}
+ .pos-layout .pos-customer-details{min-height:34px}
  .page-wrap:has(>.pos-layout){padding-top:16px}
  .page-wrap:has(>.pos-layout)>.page-top{margin-bottom:12px}
  .pos-layout .cart-head{padding:8px 16px}
