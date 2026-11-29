@@ -192,6 +192,10 @@
  .pos-layout .pos-tender{grid-column:auto;max-height:75px;overflow-y:auto}
  .pos-layout .pos-checkout-footer{padding-block:6px}
  .pos-layout .pos-checkout-footer>.totals{margin-top:0}
+ /* Reserve room for the extra totals row when POS rewards are selected. */
+ .pos-layout .pos-checkout-footer>.totals{padding-block:4px}
+ .pos-layout .totals>div{margin-bottom:2px}
+ .pos-layout .totals .total-row{margin-top:4px;padding-top:4px}
  .pos-layout .pos-customer-details{min-height:34px}
  .page-wrap:has(>.pos-layout){padding-top:16px}
  .page-wrap:has(>.pos-layout)>.page-top{margin-bottom:12px}
