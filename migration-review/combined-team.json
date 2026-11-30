@@ -1,16 +1,16 @@
 {
   "main_commit": "2a87e7229de41386cc1aa95d7344392d7e91a379",
-  "pos_sha256": "b425e32e9998e8573d99dcc74d7b8d920b851b0dab24a076c82408b08be23a17",
+  "pos_sha256": "6ff69c210507f597ee3564bf141e254ff6f6d2e1e04159ea58539f2e3c21a91d",
   "files": {
     "src/posCheckout.ts": "395be3d95451e9e5d41b6b2791ae28f395b9cce0f0a21d8cb4d2d15b281967a3",
     "src/posCheckoutData.ts": "863cb023160c62747af06e7d3d16bd167a43028ba243ccf4b54f49dfb6deed84",
-    "src/style.css": "d6c0357d445ea1ba840b01e816527c5361c6febf3044fce316d6af99f21d31d5",
+    "src/style.css": "f342c9a6aee05a22dc23106f6b36e48d08c3df75900d93c6715ab6986d78ace3",
     "src/PizzaGuide.tsx": "5131126f70e33c33a09c0aa2d5fb57ed9d41be8e7da83be63ea0af649e2933a3",
     "supabase/migrations/202611170003_pos_loyalty.sql": "6e569e2e26fb27a5ab15b4f6167e638928591a7e68df3a390704144c90cbbc82",
     "tests/sql/pos-loyalty.sql": "8a3415a4f62dc680fb3c04cfe6eb5302332380a3ae2a4b5d9bd1abf4ece784d0",
     "tests/pos-checkout.mjs": "559c7db930316e42d14128b875e54c4b9349595547eabdd655580c0117950e6d",
     "tests/browser/navigation-workspace.mjs": "0eab3470ace1d7c5ed4c22e9e289dbe5f71d3bacc5a5a4485058c63fba48ae89",
-    "src/MrpWorkspace.tsx": "b83ccf7003e5e1c3b4a336958b1108e1d0a84fe63ccccc9c70dc6e1da5f02f20",
+    "src/MrpWorkspace.tsx": "8e30724294c0b26dfaf2410b78c82c7215a00d4d02de83cbee0267f92cc3ca2f",
     "src/BarcodeLabels.tsx": "47d3c53448384edb5f4a8388e7bea7639c21713c40ca2511d7bea96b109ca1d9"
   },
   "sales_tax_preservation_review": "PizzaGuide.tsx and BarcodeLabels.tsx hashes refreshed to their exact, unchanged bytes in supplied main caeb0940f9ec8f03dc3010742158560ea1a26957. Prior hashes were stale. No source changes in these files; all other protected hashes and checks retained. POS component hash also refreshed to the identical supplied-main App.tsx component; App.tsx is not changed or included.",
@@ -34,5 +34,7 @@
     "reviewed_branch": "aeddaf519a47be1c6848ff0c35744ea24f45abf4",
     "earlier_snapshot": "d0ec0eaec1e09ba914d14a1acc96470765f1524f",
     "reason": "Main and corrected branch both fail the same guard and empty 1024x620 POS clipping assertion in supplied GitHub logs. Current-main login/storefront artwork, receipt printing, order-history styling and all teammate code are retained. Candidate adds only a compact-desktop empty-cart minimum-height override (100px to 64px). Only active stylesheet fingerprints are updated after reviewing the supplied snapshots; historical baseline entries are retained. No test/assertion/transaction changes. Native browser result documented separately."
-  }
+  },
+  "nov30_review": "Based on supplied e807890290a69ed260e10cc5097a7c182427dda0; retained current teammate bytes. Scoped read coordination, shared settings and CSS changes are intentional. Older current-main fingerprints were stale before this update; no preservation assertions removed.",
+  "combined_pr26_review": "Rebased only the MRP/EOQ policy, draft review/edit and duplicate protection features from PR26 onto supplied current main e807890. Latest delivery, rewards, merchandise, phone/number inputs and shared read optimizations retained. Existing assertions stay enabled."
 }

@@ -61,6 +61,7 @@ jobs:
           exec > >(tee /tmp/erp-postgres.log) 2>&1
           psql -v ON_ERROR_STOP=1 -f tests/sql/purchasing-bootstrap.sql
           for migration in supabase/migrations/*.sql; do
+            case "$(basename "$migration")" in 202611200002_sales_order_impact_history.sql|202611240001_sale_impact_history.sql|202611300001_merchandise_catalog.sql|202611300002_shared_read_performance.sql|202611300003_demo_lead_times.sql|202611300004_mrp_eoq_review.sql) continue ;; esac
             # Apply online-order migrations after their supporting availability and lifecycle suites.
             if [ "$(basename "$migration")" = 202611210002_customer_rewards.sql ] || [ "$(basename "$migration")" = 202611220001_delivery_orders.sql ] || [ "$(basename "$migration")" = 202611220002_pizza_substitutions.sql ] || [ "$(basename "$migration")" = 202611220003_pizza_topping_omissions.sql ] || [ "$(basename "$migration")" = 202611230001_order_card_details.sql ]; then continue; fi
             # New history wrappers depend on the reporting/inventory suites below.
@@ -129,6 +130,7 @@ jobs:
           node tests/sql/mrp-concurrency.mjs
           psql -v ON_ERROR_STOP=1 -f tests/sql/mrp-hardening.sql
           node tests/sql/mrp-hardening-concurrency.mjs
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/202611200002_sales_order_impact_history.sql
           # Completion installs the stock guard and availability migrations.
           psql -v ON_ERROR_STOP=1 -f tests/sql/customer-availability.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/202611210001_customer_availability.sql
@@ -141,6 +143,11 @@ jobs:
           node tests/sql/customer-rewards-concurrency.mjs
           # The order-card migration depends on the sales-order/MRP schema installed above.
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/202611230001_order_card_details.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/202611240001_sale_impact_history.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/202611300001_merchandise_catalog.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/mrp-eoq.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/shared-read-performance.sql
+          node tests/sql/mrp-eoq-concurrency.mjs
       - name: Publish database diagnostic on failure
         if: failure()
         env:
