@@ -29,13 +29,15 @@ function useReport(from:string,to:string,location:string){
    finally{running=false;if(active){setBusy(false);if(again){again=false;void load();}}}
   };
   reloadRef.current=()=>{void load();};void load();
+  let eventTimer:ReturnType<typeof setTimeout>|undefined;
+  const changed=()=>{clearTimeout(eventTimer);eventTimer=setTimeout(()=>{if(document.visibilityState==='visible')void load(true);},300);};
   const refresh=()=>{if(document.visibilityState==='visible')void load(true);};
   const timer=window.setInterval(refresh,15000);
   window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
   const channel=supabase.channel('shared-reporting-'+crypto.randomUUID())
-   .on('postgres_changes',{event:'*',schema:'public',table:'sales'},refresh)
-   .on('postgres_changes',{event:'*',schema:'public',table:'inventory_transactions'},refresh).subscribe();
-  return()=>{active=false;abort.abort();window.clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);void supabase.removeChannel(channel);};
+   .on('postgres_changes',{event:'*',schema:'public',table:'sales'},changed)
+   .on('postgres_changes',{event:'*',schema:'public',table:'inventory_transactions'},changed).subscribe();
+  return()=>{active=false;clearTimeout(eventTimer);abort.abort();window.clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);void supabase.removeChannel(channel);};
  },[from,to,location]);
  return {data,error,busy,reload};
 }

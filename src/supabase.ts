@@ -1,3 +1,4 @@
+import {coordinatedReadFetch} from './readRequests'
 import { createClient } from '@supabase/supabase-js'
 
 // Each browser tab gets its own login. Without this, Supabase keeps ONE login
@@ -22,6 +23,7 @@ export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
   {
+    global: { fetch: coordinatedReadFetch(globalThis.fetch.bind(globalThis)) },
     auth: {
       storage: window.sessionStorage,
       storageKey: `zaby-auth-${tabId}`,
