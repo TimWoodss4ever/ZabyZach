@@ -1,6 +1,6 @@
 import type { Location } from './domain';
 
-export type FulfillmentType = 'pickup' | 'delivery';
+export type FulfillmentType = 'pickup' | 'delivery' | 'shipping';
 export type DeliveryAddress = {
   street: string;
   unit: string;

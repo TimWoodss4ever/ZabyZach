@@ -23,7 +23,7 @@ type OrderRow = {
 }
 type Ret = { id: string; original_sale_id: string; transaction_type: 'Return' | 'Exchange'; refund_total: number; created_at: string }
 type Entry = {
-  key: string; created: string; label: string; kind: 'Counter' | 'Pickup' | 'Delivery'
+  key: string; created: string; label: string; kind: 'Counter' | 'Pickup' | 'Delivery' | 'Shipping'
   customer: string; phone: string; email: string; location: string; orderId?: string; orderStatus?: string; paymentLong: string; lines: { name: string; qty: number; price: number }[]
   subtotal: number; discount: number; tax: number; fee: number; total: number; estimated: boolean
   payment: string; status: { label: string; cls: string }; saleId?: string; when?: string; address?: string
@@ -43,7 +43,7 @@ export function OrderHistory({ flash, onStartReturn }: { flash: (m: string) => v
   const [from, setFrom] = useState(() => dayStr(new Date(Date.now() - 29 * 86400000)))
   const [to, setTo] = useState(() => dayStr(new Date()))
   const [search, setSearch] = useState('')
-  const [source, setSource] = useState<'All' | 'Counter' | 'Pickup' | 'Delivery'>('All')
+  const [source, setSource] = useState<'All' | 'Counter' | 'Pickup' | 'Delivery' | 'Shipping'>('All')
   const [returnState, setReturnState] = useState<'All' | 'With returns' | 'No returns'>('All')
   const [entries, setEntries] = useState<Entry[]>([])
   const [loading, setLoading] = useState(true)
@@ -162,12 +162,12 @@ export function OrderHistory({ flash, onStartReturn }: { flash: (m: string) => v
         const paymentLong = (s.card_brand && s.card_last4 ? `${s.card_brand} ending ${s.card_last4}` : '') || (o?.card_brand && o?.card_last4 ? `${o.card_brand} ending ${o.card_last4}` : '') || payment
         const returns = retsBySale.get(s.id) ?? []
         const refunded = returns.reduce((t, x) => t + Number(x.refund_total), 0)
-        const kind: Entry['kind'] = o ? (o.erp_fulfillment_type === 'delivery' ? 'Delivery' : 'Pickup') : 'Counter'
+        const kind: Entry['kind'] = o ? (o.erp_fulfillment_type === 'shipping' ? 'Shipping' : o.erp_fulfillment_type === 'delivery' ? 'Delivery' : 'Pickup') : 'Counter'
         const lines = s.sale_lines.map(l => ({ name: itemName.get(l.item_sku) ?? l.item_sku, qty: Number(l.quantity), price: Number(l.unit_price) }))
         built.push({
           key: 's' + s.id, created: s.created_at, label: s.receipt_no, kind, customer, phone, email: c?.email ?? '', orderId: o?.id, orderStatus: o?.status, paymentLong,
           location: locName.get(s.location_id) ?? '', lines,
-          subtotal: Number(s.subtotal), discount: Number(s.discount), tax: Number(s.tax), fee: 0, total: Number(s.total), estimated: false,
+          subtotal: Number(s.subtotal) - (o?.erp_fulfillment_type === 'shipping' ? Number(o.erp_delivery_fee ?? 0) : 0), discount: Number(s.discount), tax: Number(s.tax), fee: o?.erp_fulfillment_type === 'shipping' ? Number(o.erp_delivery_fee ?? 0) : 0, total: Number(s.total), estimated: false,
           payment,
           status: returns.length ? { label: returns.some(x => x.transaction_type === 'Exchange') ? `Exchanged · ${money(refunded)} credited` : `Refunded ${money(refunded)}`, cls: 'warn' } : { label: o ? (o.status === 'Order Placed' ? 'Preparing' : o.status) : 'Completed', cls: 'good' },
           saleId: s.id, when: o ? stamp(o.pickup_at) : undefined, address: o?.erp_delivery_address ?? undefined, returns,
@@ -184,7 +184,7 @@ export function OrderHistory({ flash, onStartReturn }: { flash: (m: string) => v
         const fee = Number(o.erp_delivery_fee ?? 0)
         const card = cardText(o.card_brand, o.card_last4)
         const oc = o.customer_id ? cust.get(o.customer_id) : undefined
-        const kind: Entry['kind'] = o.erp_fulfillment_type === 'delivery' ? 'Delivery' : 'Pickup'
+        const kind: Entry['kind'] = o.erp_fulfillment_type === 'shipping' ? 'Shipping' : o.erp_fulfillment_type === 'delivery' ? 'Delivery' : 'Pickup'
         built.push({
           key: 'o' + o.id, created: o.created_at, label: `Order ${o.erp_order_number}`, kind,
           customer: o.erp_name || oc?.name || 'Pickup customer', phone: phoneText(o.erp_phone || oc?.phone || ''), email: oc?.email ?? '', orderId: o.id, orderStatus: o.status,
@@ -219,7 +219,7 @@ export function OrderHistory({ flash, onStartReturn }: { flash: (m: string) => v
 
   return (
     <section className="panel p-spaced">
-      <div className="panel-head"><div><h2>All orders &amp; receipts</h2><p>Counter sales and online pickup/delivery orders, with customer, items, prices, and card type. Search, reprint a receipt, or start a return.</p></div></div>
+      <div className="panel-head"><div><h2>All orders &amp; receipts</h2><p>Counter sales and online pickup, delivery, and shipping orders, with customer, items, prices, and card type. Search, reprint a receipt, or start a return.</p></div></div>
       <div className="form-grid two order-history-filters" style={{ marginBottom: 12 }}>
         <div><label className="field-label">From</label><input type="date" value={from} max={to} onChange={e => e.target.value && setFrom(e.target.value)} /></div>
         <div><label className="field-label">To</label><input type="date" value={to} min={from} onChange={e => e.target.value && setTo(e.target.value)} /></div>
@@ -229,7 +229,7 @@ export function OrderHistory({ flash, onStartReturn }: { flash: (m: string) => v
           <div style={{ position: 'relative' }}><Search size={14} style={{ position: 'absolute', left: 10, top: 12, opacity: .5 }} />
             <input style={{ paddingLeft: 30 }} value={search} onChange={e => { setSearch(e.target.value); setShown(PAGE) }} placeholder="Order #, name, phone, item, card last 4" /></div></div>
         <div className="form-grid two">
-          <div><label className="field-label">Order type</label><select value={source} onChange={e => setSource(e.target.value as typeof source)}><option>All</option><option>Counter</option><option>Pickup</option><option>Delivery</option></select></div>
+          <div><label className="field-label">Order type</label><select value={source} onChange={e => setSource(e.target.value as typeof source)}><option>All</option><option>Counter</option><option>Pickup</option><option>Delivery</option><option>Shipping</option></select></div>
           <div><label className="field-label">Returns</label><select value={returnState} onChange={e => setReturnState(e.target.value as typeof returnState)}><option>All</option><option>With returns</option><option>No returns</option></select></div>
         </div>
       </div>
@@ -264,17 +264,17 @@ export function OrderHistory({ flash, onStartReturn }: { flash: (m: string) => v
             <div className="receipt-brand">ZA BY ZACK<small>{open.location}</small></div>
             <div className="receipt-row receipt-grand"><b>{open.label}</b><b>{open.kind} order</b></div>
             <div className="receipt-row"><span>Placed</span><b>{stamp(open.created)}</b></div>
-            {open.when && <div className="receipt-row"><span>{open.kind === 'Delivery' ? 'Delivery time' : 'Pickup time'}</span><b>{open.when}</b></div>}
+            {open.when && <div className="receipt-row"><span>{open.kind === 'Shipping' ? 'Expected ship date' : open.kind === 'Delivery' ? 'Delivery time' : 'Pickup time'}</span><b>{open.when}</b></div>}
             <div className="receipt-row"><span>Location</span><b>{open.location}</b></div>
             <div className="receipt-row"><span>Name</span><b>{open.customer}</b></div>
             <div className="receipt-row"><span>Phone</span><b>{open.phone || 'Not provided'}</b></div>
             {open.email && <div className="receipt-row"><span>Email</span><b>{open.email}</b></div>}
-            {open.address && <div className="receipt-row"><span>Deliver to</span><b>{open.address}</b></div>}
+            {open.address && <div className="receipt-row"><span>{open.kind === 'Shipping' ? 'Ship to' : 'Deliver to'}</span><b>{open.address}</b></div>}
             {open.lines.map((l, i) => (<div className="receipt-row" key={i}><span>{l.qty} × {l.name} @ {money(l.price)}</span><b>{money(l.qty * l.price)}</b></div>))}
             <div className="receipt-row"><span>Subtotal</span><b>{money(open.subtotal)}</b></div>
             <div className="receipt-row"><span>Discount</span><b>−{money(open.discount)}</b></div>
             <div className="receipt-row"><span>Tax</span><b>{money(open.tax)}</b></div>
-            {open.fee > 0 && <div className="receipt-row"><span>Delivery fee</span><b>{money(open.fee)}</b></div>}
+            {open.fee > 0 && <div className="receipt-row"><span>{open.kind === 'Shipping' ? 'Shipping fee' : 'Delivery fee'}</span><b>{money(open.fee)}</b></div>}
             <div className="receipt-row receipt-grand"><b>Total{open.estimated ? ' (estimated)' : ''}</b><b>{money(open.total)}</b></div>
             <div className="receipt-row"><span>Paid with</span><b>{open.paymentLong}</b></div>
             <div className="receipt-row"><span>Status</span><b>{open.status.label}</b></div>
