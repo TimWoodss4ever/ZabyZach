@@ -1,0 +1,19 @@
+/* Scoped to Settings: leave POS, customer checkout and printed barcodes alone. */
+.settings-workspace{display:grid;gap:24px;min-width:0}
+.settings-workspace .shared-ordering-settings{margin:0}
+.settings-workspace .settings-panel,.settings-workspace .reason-panel{padding:24px}
+.settings-workspace .panel-head{padding:0 0 18px;align-items:flex-start}
+.settings-workspace h2{font-size:20px;line-height:1.35;margin:0 0 8px}
+.settings-workspace .panel-head p,.settings-workspace .p-muted{font-size:14px;line-height:1.6;margin:0;color:#526b7e}
+.settings-workspace .shared-ordering-settings form{padding:0}
+.settings-workspace fieldset{border:0;padding:0;margin:0;min-width:0}
+.settings-workspace .settings-grid{padding:0;display:grid;gap:0}
+.settings-workspace .setting-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,190px);gap:24px;padding:18px 0;align-items:center}
+.settings-workspace .setting-row b,.settings-workspace .setting-row label{display:block;font-size:15px;line-height:1.5;color:#29485f}
+.settings-workspace .setting-row small{display:block;font-size:13px;line-height:1.6;margin-top:4px;color:#526b7e}
+.settings-workspace .setting-control{height:auto;min-height:44px;border-radius:8px;padding:4px 10px;font-size:14px;max-width:100%}
+.settings-workspace .setting-control input{width:100%;min-width:0;min-height:36px;font-size:16px;background:transparent}
+.settings-workspace .settings-panel>.button{margin:16px 0 0}
+.settings-workspace .button{font-size:14px;min-height:44px;white-space:normal}
+.settings-workspace .reason-group{padding:0 0 18px}.settings-workspace .reason-group>b{font-size:15px}.settings-workspace .reason-group span{font-size:13px;line-height:1.6}
+@media(max-width:700px){.settings-workspace .settings-layout{grid-template-columns:1fr}.settings-workspace .settings-panel,.settings-workspace .reason-panel{padding:18px}.settings-workspace .setting-row{grid-template-columns:minmax(0,1fr);gap:12px}.settings-workspace .setting-control{width:100%;box-sizing:border-box}.settings-workspace h2{font-size:18px}}

@@ -28,6 +28,8 @@ export function createClient(){
   async requestRpc(name:string,args:Record<string,unknown>={}){
    const calls=(window as typeof window&{qaCalls?:unknown[]}).qaCalls??=((window as typeof window&{qaCalls?:unknown[]}).qaCalls=[]);
    calls.push({name,args});
+   if(name==='erp_barcode_catalog')return{data:{items:snapshot.items,bom:[],locations:snapshot.locations,suppliers:snapshot.suppliers,orders:[],lines:[]},error:null};
+   if(name==='erp_ordering_options_read')return{data:structuredClone(snapshot.options),error:null};
    if(name==='erp_dashboard_summary')return{data:{today:snapshot.today,daily:[{day:snapshot.today,net:0}],todaySales:0,weekSales:0,weekProfit:0,awaiting:0,ready:0,owed:0,costWarnings:0},error:null};
    if(name==='erp_customer_availability_options_read')return{data:structuredClone(snapshot.availabilityOptions),error:null};
    if(name==='erp_customer_availability_options_save'){

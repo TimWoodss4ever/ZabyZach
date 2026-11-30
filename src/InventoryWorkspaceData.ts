@@ -70,6 +70,8 @@ export function useInventoryWorkspace(userId:string){
   let queued = false;
   let lastText = '';
   let lastUsage = '';
+  let usageAt = 0;
+  let usageDirty = true;
 
   setData(null);
   setError('');
@@ -107,11 +109,15 @@ export function useInventoryWorkspace(userId:string){
 
         if (active) setLoading(false);
 
+        if (usageDirty || Date.now() - usageAt >= 60000) {
+        usageDirty = false;
         const usage = await readInventoryWorkspaceUsage(next.snapshot.today);
+        usageAt = Date.now();
         const usageText = JSON.stringify(usage);
         if (active && usageText !== lastUsage) {
           lastUsage = usageText;
           setData((current) => (current ? { ...current, ...usage } : current));
+        }
         }
       } catch (e) {
         if (active) setError(e instanceof Error ? e.message : 'Unable to refresh shared inventory.');
@@ -126,7 +132,8 @@ export function useInventoryWorkspace(userId:string){
     if (document.visibilityState !== 'hidden') void load(true);
   };
 
-  refreshRef.current = refresh;
+  const changed = () => { usageDirty = true; refresh(); };
+  refreshRef.current = changed;
 
   void load();
 
@@ -139,17 +146,17 @@ export function useInventoryWorkspace(userId:string){
   .on(
     'postgres_changes',
     { event: '*', schema: 'public', table: 'inventory_transactions' },
-    refresh
+    changed
   )
   .subscribe();
-  window.addEventListener('erp-inventory-updated', refresh);
+  window.addEventListener('erp-inventory-updated', changed);
   window.addEventListener('focus', refresh);
   document.addEventListener('visibilitychange', refresh);
 
   return () => {
     active = false;
     window.clearInterval(timer);
-    window.removeEventListener('erp-inventory-updated', refresh);
+    window.removeEventListener('erp-inventory-updated', changed);
     window.removeEventListener('focus', refresh);
     document.removeEventListener('visibilitychange', refresh);
     void supabase.removeChannel(channel);
