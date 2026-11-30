@@ -19,14 +19,16 @@ function useSharedPurchasing(){
  const [data,setData]=useState<PurchasingSnapshot|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[stale,setStale]=useState(false),[pending,setPending]=useState<Request|null>(null);
  const revisionRef=useRef<string|null>(null),snapshotRef=useRef<PurchasingSnapshot|null>(null);
  const pendingRef=useRef<Request|null>(null),busyRef=useRef(false),generation=useRef(0),mounted=useRef(true);
- const load=useCallback(async()=>{const n=++generation.current;try{
+ const reading=useRef<Promise<PurchasingSnapshot|false>|null>(null);
+ const load=useCallback(async(force=false):Promise<PurchasingSnapshot|false>=>{if(reading.current){if(!force)return reading.current;await reading.current;}
+ const task=(async()=>{const n=++generation.current;try{
   const result=await supabase.rpc('erp_purchasing_snapshot_current',{p_revision:revisionRef.current});if(result.error)throw Error(result.error.message);
   if(result.data?.unchanged){if(mounted.current&&n===generation.current){setStale(false);setError('');}return snapshotRef.current??false;}
   const snapshot=readPurchasingSnapshot(result.data);if(!mounted.current||n!==generation.current)return false;
   const text=localStorage.getItem(pendingKey(snapshot.userId));const saved=text?JSON.parse(text) as Request:null;
   if(saved&&(saved.userId!==snapshot.userId||typeof saved.id!=='string'||typeof saved.action!=='string'||!saved.payload))throw Error('Pending save information is invalid. Keep this browser state and contact your project manager.');
   revisionRef.current=result.data.serverRevision??null;snapshotRef.current=snapshot;pendingRef.current=saved;setPending(saved);setData(snapshot);setStale(false);setError('');return snapshot;
- }catch(e){if(mounted.current&&n===generation.current){setStale(true);setError(e instanceof Error?e.message:'Unable to load shared purchasing.');}return false;}},[]);
+ }catch(e){if(mounted.current&&n===generation.current){setStale(true);setError(e instanceof Error?e.message:'Unable to load shared purchasing.');}return false;}})();reading.current=task;try{return await task;}finally{if(reading.current===task)reading.current=null;}},[]);
  useEffect(()=>{mounted.current=true;void load();const refresh=()=>{if(!busyRef.current&&document.visibilityState==='visible')void load();};window.addEventListener('focus',refresh);const timer=setInterval(refresh,15000);return()=>{mounted.current=false;generation.current++;clearInterval(timer);window.removeEventListener('focus',refresh);};},[load]);
  const execute=async(request:Request)=>{
   if(busyRef.current)return false;busyRef.current=true;setBusy(true);setError('');
@@ -41,7 +43,7 @@ function useSharedPurchasing(){
    localStorage.removeItem(pendingKey(request.userId));pendingRef.current=null;setPending(null);
    window.dispatchEvent(new Event('erp-shared-purchasing-updated'));
    if(request.action==='receive_order')window.dispatchEvent(new Event('erp-inventory-updated'));
-   const refreshed=await load();if(!refreshed)setError('Saved to Supabase. Refresh shared data before making another change.');
+   const refreshed=await load(true);if(!refreshed)setError('Saved to Supabase. Refresh shared data before making another change.');
    return true;
   }catch(e){if(mounted.current)setError(e instanceof Error?e.message:'Unable to confirm save. Retry the pending save.');return false;}
   finally{busyRef.current=false;if(mounted.current)setBusy(false);}

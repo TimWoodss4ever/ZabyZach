@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {stripTypeScriptTypes} from 'node:module';
+import {setImmediate} from 'node:timers/promises';
+const source=await readFile('src/useSharedOrderingOptions.ts','utf8');const code=stripTypeScriptTypes(source.slice(source.indexOf('export function')).replace('export ',''));
+let cleanup,interval,calls=0;const events={};let options={order_cost:35,holding_rate:.3,safety_days:4,review_days:14};
+let state={settings:{tax:.0725,orderCost:25,holding:.25,safetyDays:2,reviewDays:7},sales:[{id:'keep'}]};
+const hook=new Function('useEffect','supabase','window','document',code+';return useSharedOrderingOptions;')(fn=>cleanup=fn(),{rpc:async name=>{assert.equal(name,'erp_ordering_options_read');calls++;return{data:options,error:null};}},{setInterval(fn){interval=fn;return 0;},addEventListener(k,fn){events[k]=fn;},removeEventListener(k){delete events[k];}},{hidden:false,addEventListener(){},removeEventListener(){}});
+hook('manager','Manager',fn=>state=fn(state));await setImmediate();assert.equal(calls,1);assert.deepEqual(state.settings,{tax:.0725,orderCost:35,holding:.3,safetyDays:4,reviewDays:14});assert.equal(state.sales[0].id,'keep');
+options={...options,safety_days:6};interval();await setImmediate();assert.equal(state.settings.safetyDays,6,'other managers changes must refresh the compatibility mirror');
+cleanup();const saved=state;interval();await setImmediate();assert.equal(state,saved);
+const app=await readFile('src/App.tsx','utf8');const settings=app.slice(app.indexOf('function SettingsPage('),app.indexOf('\nfunction About('));assert(!settings.includes('setOrder(')&&!settings.includes('setHolding(')&&!settings.includes('setSafety('),'duplicate ordering editors returned');assert.match(settings,/Save checkout tax/);assert.match(settings,/CustomerAvailabilitySettings/);
+console.log('PASS: shared ordering options synchronize compatibility fields, preserve tax/business records, update on refresh, stop on unmount and have only one editable source.');
