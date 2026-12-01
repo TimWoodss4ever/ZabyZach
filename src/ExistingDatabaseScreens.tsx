@@ -21,7 +21,7 @@ type InventoryBomRow={parent_sku:string;component_sku:string;quantity:number};
 type InventoryTransactionRow={id:string;item_sku:string;location_id:string;quantity:number;transaction_type:string;occurred_at:string};
 type InventorySnapshot={items:Item[];locations:InventoryLocationRow[];stockBySku:Record<string,Record<string,number>>;usageBySku:Record<string,number>;transactionCount:number};
 const inventoryPageSize=1000;
-const inventoryCategories:Item['category'][]=['Pizza','Sides','Ingredient','Packaging','Beverage'];
+const inventoryCategories:Item['category'][]=['Pizza','Sides','Ingredient','Packaging','Beverage','Merchandise'];
 function isInventoryCategory(category:string):category is Item['category']{return inventoryCategories.includes(category as Item['category']);}
 async function loadInventorySnapshot():Promise<InventorySnapshot>{
  const [itemsResult,locationsResult,bomResult]=await Promise.all([
