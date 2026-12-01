@@ -1,13 +1,20 @@
-# Za by Zach customer testimonials update
+# Restore customer merchandise and testimonials
 
-This update adds the customer-only testimonials marquee immediately above the customer storefront footer. It includes 20 illustrative sample reviews, five filled gold stars per card, a seamless auto-scroll loop, edge fades, pause-on-hover/focus behavior, and reduced-motion support.
+This overlay restores the customer-facing merchandise shop and the sample-review marquee using the current `main` branch source as its baseline.
 
-The review quotes and names are fictional examples and are labeled as samples in the storefront. Replace them with verified customer feedback before presenting them as actual testimonials.
+## Upload these files to the matching paths in the repository
 
-## Apply the update
+- `src/App.tsx`
+- `src/style.css`
+- `src/assets/za-merch-shirt.png`
+- `src/assets/za-merch-sticker.jpeg`
 
-1. Open the ZIP and upload the two files in `src` to the matching paths in the GitHub repository: `src/App.tsx` and `src/style.css`.
-2. Commit the changes to `main` and wait for the GitHub Pages workflow to finish.
-3. Refresh the customer view and scroll to the bottom.
+In GitHub, open the repository, choose **Add file → Upload files**, drag the four files (keeping the folder paths), then commit the changes to `main`. Wait for the GitHub Pages workflow to finish successfully before refreshing the site.
 
-This is a front-end-only update. It does not require a Supabase migration or database changes.
+## Supabase
+
+No migration needs to be run for this restore. The existing merchandise catalog and shipping migration is already in the repository and was applied earlier. This update only restores the customer page UI and its existing checkout wiring.
+
+## Reviews
+
+The 20 review cards are explicitly labeled as illustrative sample reviews, not collected customer quotes. Replace them with real, permissioned customer reviews before presenting them as genuine testimonials.
