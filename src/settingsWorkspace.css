@@ -27,3 +27,34 @@
   .settings-workspace .setting-control{width:100%;box-sizing:border-box}
   .settings-workspace h2{font-size:18px}
 }
+.settings-workspace .customer-availability-settings .settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 12px;
+}
+
+.settings-workspace .customer-availability-settings .setting-row {
+  width: 100%;
+  min-width: 0;
+  grid-column: 1 / -1;
+  column-gap: 40px;
+}
+
+.settings-workspace .customer-availability-settings .setting-row > span:first-child {
+  min-width: 0;
+  padding-right: 12px;
+}
+
+.settings-workspace .customer-availability-settings .setting-control {
+  justify-self: end;
+}
+
+@media (max-width: 700px) {
+  .settings-workspace .customer-availability-settings .setting-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-workspace .customer-availability-settings .setting-control {
+    justify-self: stretch;
+  }
+}
