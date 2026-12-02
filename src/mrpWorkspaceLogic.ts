@@ -1,6 +1,6 @@
 import {matchingDrafts,purchasePackPrice,replenishmentPolicy} from './replenishmentPolicy.ts';
-import {calculateMrp,planLead} from './sharedMrp.ts';
-import type {PlanRow, PlanSnapshot} from './sharedMrp.ts';
+import {calculateMrp,planLead,localDate,shiftDate} from './sharedMrp.ts';
+import type {PlanRow, PlanSnapshot, PlanDemand} from './sharedMrp.ts';
 
 export const totalRequirement = (row: PlanRow) => row.gross.reduce((sum, qty) => sum + qty, 0);
 export const suggestedUnits = (row: PlanRow) => row.actions.reduce((sum, action) => sum + action.quantity, 0);
@@ -85,4 +85,29 @@ export function requirementRole(data:PlanSnapshot,sku:string){
 }
 export function requirementRoleOrder(data:PlanSnapshot,sku:string){
  return ['Parent','Parent & component','Component','Standalone item'].indexOf(requirementRole(data,sku));
+}
+
+// Order recipe quantities remain visible even when finished-parent or prepared
+// subassembly supply eliminates new production. Never feed these into PO drafts.
+export function orderRecipeDemand(data:PlanSnapshot,location:string){
+ const catalog=new Map(data.items.map(item=>[item.sku,item]));
+ const recipes=new Map<string,PlanSnapshot['bom']>();
+ for(const line of data.bom)recipes.set(line.parent_sku,[...(recipes.get(line.parent_sku)??[]),line]);
+ const result=new Map<string,PlanDemand[]>(),end=shiftDate(data.today,28);
+ const orders=new Map(data.orders.filter(order=>order.location_id===location&&order.status==='Order Placed'&&!order.erp_prepared_at&&!order.erp_sale_id).map(order=>[order.id,order]));
+ for(const line of data.lines){
+  const order=orders.get(line.order_id);if(!order)continue;
+  const visit=(sku:string,quantity:number,date:string,path:string[],root=false)=>{
+   if(path.includes(sku))throw Error('BOM cycle at '+sku);
+   const item=catalog.get(sku);if(!item||!Number.isFinite(quantity)||quantity<=0)throw Error('Invalid order recipe: '+sku);
+   if(date<end)result.set(sku,[...(result.get(sku)??[]),{sku,location,date,qty:quantity,reference:'Order '+order.erp_order_number+' · '+catalog.get(line.item_sku)!.name,orderIds:[order.id]}]);
+   const childDate=shiftDate(date,-planLead(data,item));
+   for(const child of recipes.get(sku)??[]){
+    const component=root?(line.erp_substitutions?.[child.component_sku]??child.component_sku):child.component_sku;
+    if(component!=='__OMIT__')visit(component,quantity*Number(child.quantity),childDate,[...path,sku]);
+   }
+  };
+  visit(line.item_sku,Number(line.quantity),localDate(order.pickup_at),[],true);
+ }
+ return result;
 }
