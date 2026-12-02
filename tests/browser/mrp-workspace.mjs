@@ -91,8 +91,9 @@ try {
  await page.getByRole('button',{name:'Refresh',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[role="alert"]'));
  for(const width of [1440,960,768,390,360]){
   await page.setViewportSize({width,height:1000});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const overflowDetail=await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(el=>!el.closest('.mrpw-table-scroll,.mrpw-detail-scroll,.table-scroll')&&el.getBoundingClientRect().right>innerWidth+1).map(el=>({name:el.className||el.tagName,right:Math.round(el.getBoundingClientRect().right),width:Math.round(el.getBoundingClientRect().width)})).sort((a,b)=>b.right-a.right).slice(0,3));
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'overflow at '+width+' '+await page.evaluate(()=>JSON.stringify({scroll:document.documentElement.scrollWidth,x:scrollX,body:document.body.getBoundingClientRect().width}))+': '+JSON.stringify(overflowDetail));
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'overflow at '+width+' '+await page.evaluate(()=>JSON.stringify({scroll:document.documentElement.scrollWidth,x:scrollX,body:document.body.getBoundingClientRect().width,boxes:[...document.querySelectorAll('.main-area,.topbar,.page-wrap,.mrpw,.mrpw-plan-panel')].map(e=>[e.className,e.clientWidth,e.scrollWidth])}))+': '+JSON.stringify(overflowDetail));
   assert.equal(await reviewDrafts.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;}),true,'review button fits at '+width);
   await page.screenshot({path:output+'/requirements-'+width+'.png',fullPage:true});
  }
