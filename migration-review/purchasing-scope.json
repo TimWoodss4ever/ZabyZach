@@ -37,7 +37,7 @@
     "src/inventoryManagement.ts": "a6caa8d5e3be871bdc023e7ac2da7077812a84333d70ab35e60665ee8e160e7d",
     "src/inventoryWorkspaceLogic.ts": "e78f6f39c7827ce7dfd1319c0c00194ebfbabac426d909263a65c9e12a5efb1b",
     "src/main.tsx": "4d605e4e596936f299d6e6812136d2a6dc54d1612ae42550962beeb747adc3c8",
-    "src/mrp.css": "3e291f60d369b690194d39a435a009e9d88c15d4fe500ac472ce735f23cc7cb5",
+    "src/mrp.css": "89cb069eb285b005e6ebe8919a5ce299bc3d9c3935f539111583d5204488d940",
     "src/mrpWorkspaceLogic.ts": "0e4cc7824a6a5c89a5af9f8810da55981e46a2f0707cd3217ce9b8ab05746998",
     "src/paymentFormatting.ts": "d00a885494ceaa928d394d71edf9a692a4a46543e6ebde3ebedb1d6fa6c09f4e",
     "src/pickup.ts": "7d9bd7130cb87bc0fc5e2dd9db15f0335a28a6e07535bfebcf304cebd009fdb5",

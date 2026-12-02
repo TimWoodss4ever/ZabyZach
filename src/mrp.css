@@ -371,7 +371,7 @@
 .mrpw-table th, .mrpw-table td { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .mrpw-table th:nth-child(2) { width: 19%; }
 .mrpw-table th:nth-last-child(2) { width: 22%; }
-.mrpw-table th:last-child { width: 28px; }
+.mrpw-table th:last-child { width: 40px; }
 .mrpw-item { min-width: 0; max-width: 100%; }
 .mrpw-item > span:last-child { min-width: 0; }
 .mrpw-week-cell, .mrpw-week-cell > small, .mrpw-next-quantity { min-width: 0; }
@@ -382,8 +382,8 @@
  .mrpw-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
  .mrpw-table tbody { display: grid; gap: 14px; padding: 14px; }
  .mrpw-table tbody tr { position: relative; display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: white; }
- .mrpw-table tbody td, .mrpw-table tbody td:nth-child(2) { position: static; display: block; width: auto; min-width: 0; max-width: none; padding: 12px; border-right: 0; border-bottom: 1px solid var(--line); text-align: left; }
- .mrpw-table tbody .mrpw-check { position: absolute; left: 8px; top: 10px; display: grid; place-items: center; width: 36px; min-width: 36px; max-width: 36px; padding: 0; border: 0; }
+ .mrpw-table tbody td, .mrpw-table tbody td:nth-child(2) { position: static; z-index: auto; display: block; width: auto; min-width: 0; max-width: none; padding: 12px; border-right: 0; border-bottom: 1px solid var(--line); text-align: left; }
+ .mrpw-table tbody .mrpw-check { position: absolute; z-index: 2; left: 8px; top: 10px; display: grid; place-items: center; width: 36px; min-width: 36px; max-width: 36px; padding: 0; border: 0; }
  .mrpw-table tbody .mrpw-identity { grid-column: 1 / -1; grid-row: 1; padding-left: 56px; }
  .mrpw-table tbody td[data-label="On hand"], .mrpw-table tbody td[data-label="Open receipts"], .mrpw-table tbody .mrpw-lead-cell { grid-column: span 4; }
  .mrpw-table tbody .mrpw-week-cell { grid-column: span 3; }
@@ -446,3 +446,5 @@
  .mrpw-parent-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));overflow:visible}
  .mrpw-parent-list>button{width:auto;min-width:0}
 }
+
+.mrpw-table td.mrpw-detail-control{padding:4px}
