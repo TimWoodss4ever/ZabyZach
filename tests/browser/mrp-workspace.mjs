@@ -94,7 +94,7 @@ try {
  await coveredCheese.waitFor();
  assert.match(await coveredCheese.innerText(),/24/);assert.match(await coveredCheese.innerText(),/Order recipe demand/);assert.match(await coveredCheese.innerText(),/Covered by prepared stock/);assert.equal(await coveredCheese.getByRole('checkbox').isEnabled(),false);
  await page.getByRole('button',{name:'Daily',exact:true}).click();for(let n=0;n<3&&await page.getByRole('button',{name:'Previous week',exact:true}).isEnabled();n++)await page.getByRole('button',{name:'Previous week',exact:true}).click();for(let n=0;n<3;n++)await page.getByRole('button',{name:'Next week',exact:true}).click();assert.match(await coveredCheese.innerText(),/24/);
- await page.getByRole('button',{name:'View plan for Shredded mozzarella',exact:true}).click();assert.match(await page.getByRole('dialog').innerText(),/Order recipe demand: 24 oz/);await page.keyboard.press('Escape');
+ await coveredCheese.locator('.mrpw-item').click();assert.match(await page.getByRole('dialog').innerText(),/Order recipe demand: 24 oz/);await page.keyboard.press('Escape');
  assert.deepEqual(errors,[],'no client-side runtime errors');
  assert.equal(await page.evaluate(()=>window.qaLog.filter(Array.isArray).length),1,'one deliberate draft save, no automatic writes');
  console.log('PASS: browser tabs/keyboard, location and search filters, exact recipe rows, dated detail, selected draft review, duplicate guard, focus restoration, stale state, navy theme, desktop/mobile overflow and dialog bounds. Synthetic data only.');
