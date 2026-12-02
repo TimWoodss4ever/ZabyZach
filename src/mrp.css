@@ -362,3 +362,89 @@
 
 .mrpw-week-cell > small, .mrpw-status, .mrpw-selection-reason { font-size: 14px; }
 @media(max-width:780px){.mrpw-workflow-links small{display:none}.mrpw-workflow-links button{min-height:44px}.mrpw-workflow-links{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
+
+/* Fit the plan to the page. Use item cards when columns would become cramped. */
+.mrpw-select-visible { display: flex; align-items: center; gap: 8px; flex: none; cursor: pointer; font-size: 13px; color: #36516b; }
+.mrpw-select-visible input { flex: none; }
+.mrpw-table-scroll { position: relative; overflow-x: hidden; }
+.mrpw-table { min-width: 0; width: 100%; table-layout: fixed; }
+.mrpw-table th, .mrpw-table td { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.mrpw-table th:nth-child(2) { width: 19%; }
+.mrpw-table th:nth-last-child(2) { width: 22%; }
+.mrpw-table th:last-child { width: 40px; }
+.mrpw-item { min-width: 0; max-width: 100%; }
+.mrpw-item > span:last-child { min-width: 0; }
+.mrpw-week-cell, .mrpw-week-cell > small, .mrpw-next-quantity { min-width: 0; }
+.mrpw-action-date { white-space: normal; }
+.mrpw-detail-scroll, .mrpw-recipes-panel .table-scroll, .mrpw-review-table { min-width: 0; max-width: 100%; }
+@media (max-width: 1500px) {
+ .mrpw-table { display: block; }
+ .mrpw-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+ .mrpw-table tbody { display: grid; gap: 14px; padding: 14px; }
+ .mrpw-table tbody tr { position: relative; display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: white; }
+ .mrpw-table tbody td, .mrpw-table tbody td:nth-child(2) { position: static; z-index: auto; display: block; width: auto; min-width: 0; max-width: none; padding: 12px; border-right: 0; border-bottom: 1px solid var(--line); text-align: left; }
+ .mrpw-table tbody .mrpw-check { position: absolute; z-index: 2; left: 8px; top: 10px; display: grid; place-items: center; width: 36px; min-width: 36px; max-width: 36px; padding: 0; border: 0; }
+ .mrpw-table tbody .mrpw-identity { grid-column: 1 / -1; grid-row: 1; padding-left: 56px; }
+ .mrpw-table tbody td[data-label="On hand"], .mrpw-table tbody td[data-label="Open receipts"], .mrpw-table tbody .mrpw-lead-cell { grid-column: span 4; }
+ .mrpw-table tbody .mrpw-week-cell { grid-column: span 3; }
+ .mrpw-table tbody .mrpw-actions-cell { grid-column: 1 / -1; border-bottom: 0; }
+ .mrpw-table tbody .mrpw-detail-control { display: none; }
+ .mrpw-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 7px; font-size: 12px; font-weight: 600; color: #5c7186; }
+ .mrpw-table .mrpw-item { width: 100%; max-width: 100%; }
+ .mrpw-next-quantity { display: inline-block; vertical-align: top; margin-right: 14px; }
+ .mrpw-table tbody tr[data-selected="true"] { border-color: #77a9d2; }
+}
+@media(max-width:600px) {
+ .mrpw-table tbody { padding: 10px; gap: 10px; }
+ .mrpw-table tbody td { padding: 10px; }
+ .mrpw-table tbody .mrpw-week-cell { grid-column: span 6; }
+ .mrpw-select-visible { flex-basis: 100%; }
+ .mrpw-selection-bar > div:first-child { flex-wrap: wrap; }
+}
+/* Detailed plans and purchasing comparisons also stack rather than scroll sideways. */
+.mrpw .inventory-dialog { container: mrp-dialog / inline-size; }
+@container mrp-dialog (max-width:1100px) {
+ .mrpw-detail-scroll, .mrpw-parent-availability .mrpw-detail-scroll { overflow-x: hidden; }
+ .mrpw-calculation, .mrpw-review-table { display: block; min-width: 0; width: 100%; }
+ .mrpw-calculation thead, .mrpw-review-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+ .mrpw-calculation tbody, .mrpw-review-table tbody { display: grid; gap: 12px; }
+ .mrpw-calculation tr, .mrpw-review-table tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border: 1px solid var(--line); border-radius: 8px; }
+ .mrpw-calculation td, .mrpw-review-table td { display: block; min-width: 0; padding: 10px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+ .mrpw-calculation td:first-child, .mrpw-review-table td:first-child { grid-column: 1 / -1; }
+ .mrpw-calculation td::before, .mrpw-review-table td::before { display: block; margin-bottom: 6px; font-size: 12px; color: #5c7186; font-weight: 600; }
+ .mrpw-calculation td:nth-child(1)::before { content: 'Required / receipt date'; }
+ .mrpw-calculation td:nth-child(2)::before { content: 'Receipts'; }
+ .mrpw-calculation td:nth-child(3)::before { content: 'Available'; }
+ .mrpw-calculation td:nth-child(4)::before { content: 'Required'; }
+ .mrpw-calculation td:nth-child(5)::before { content: 'Shortage'; }
+ .mrpw-calculation td:nth-child(6)::before { content: 'Suggested action'; }
+ .mrpw-parent-availability td:nth-child(1)::before { content: 'Child component'; }
+ .mrpw-parent-availability td:nth-child(2)::before { content: 'Quantity per parent'; }
+ .mrpw-parent-availability td:nth-child(3)::before { content: 'Lead time'; }
+ .mrpw-parent-availability td:nth-child(4)::before { content: 'Recipe quantity'; }
+ .mrpw-parent-availability td:nth-child(5)::before { content: 'On hand now'; }
+ .mrpw-parent-availability td:nth-child(6)::before { content: 'Scheduled receipts'; }
+ .mrpw-parent-availability td:nth-child(7)::before { content: 'Availability in plan'; }
+ .mrpw-review-table td:nth-child(1)::before { content: 'Component / supplier'; }
+ .mrpw-review-table td:nth-child(2)::before { content: 'MRP requirement / minimum'; }
+ .mrpw-review-table td:nth-child(3)::before { content: 'EOQ / routine option'; }
+ .mrpw-review-table td:nth-child(4)::before { content: 'Purchase quantity / dates'; }
+ .mrpw-review-table td:nth-child(5)::before { content: 'Estimated cost'; }
+}
+@media(max-width:600px) {
+ .mrpw-recipes-panel table { min-width: 0; width: 100%; table-layout: fixed; }
+ .mrpw-recipes-panel th, .mrpw-recipes-panel td { white-space: normal; overflow-wrap: anywhere; padding: 8px; }
+}
+
+.mrpw-detail-scroll, .mrpw .inventory-dialog .table-scroll { position: relative; }
+
+.mrpw-row-select{display:grid;place-items:center;width:100%;min-height:36px;cursor:pointer}.mrpw .mrpw-row-select input{width:18px;height:18px}
+
+@media(max-width:780px){
+ .mrpw-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;overflow:visible;width:100%}
+ .mrpw-tabs>button{min-width:0;white-space:normal;overflow-wrap:anywhere;padding:10px 4px}
+ .mrpw-parent-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));overflow:visible}
+ .mrpw-parent-list>button{width:auto;min-width:0}
+}
+
+.mrpw-table td.mrpw-detail-control{padding:4px}
