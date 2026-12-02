@@ -16,7 +16,7 @@
   "supabase/migrations/202611140001_production_backend.sql": "a1eddc0e1c920a65042f4afa2f87e1059070040b4acbaae24c365b1e135d7a1a",
   "src/InventoryWorkspaceData.ts": "ebc5a1bb3a5770fb54d4f37db41d5f041c8dce2d654b0cdf6d75e44ac43d2c3c",
   "src/inventoryWorkspaceLogic.ts": "e78f6f39c7827ce7dfd1319c0c00194ebfbabac426d909263a65c9e12a5efb1b",
-  "src/InventoryWorkspace.tsx": "d6c8cbb8560b7c9e81f7f88e7a822b14ba2e8d784aad7fcfb602cc8bb9ea3914",
+  "src/InventoryWorkspace.tsx": "58459290e14d959aef49017e570b212ac8689cf8aa2eb52206e7c80551995abf",
   "supabase/migrations/202611170002_inventory_usage_performance.sql": "c10d523d68a30acef62ec1e5060bf3b9e179ab2bcc0c30025f847e6537d56fbe",
   "tests/inventory-workspace-ui.mjs": "d00948b5d02552d5cd04560b16a7f9400619e1b17ea2ff36051c085e63ec8507",
   "tests/inventory-workspace.mjs": "1946d8ba5860a248808910e369ce2207539ffeb7ee9fd530742c1159fd6cbec1",

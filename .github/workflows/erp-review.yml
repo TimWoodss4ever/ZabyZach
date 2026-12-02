@@ -61,6 +61,9 @@ jobs:
           exec > >(tee /tmp/erp-postgres.log) 2>&1
           psql -v ON_ERROR_STOP=1 -f tests/sql/purchasing-bootstrap.sql
           for migration in supabase/migrations/*.sql; do
+            # These current-main additions depend on the numbered orders,
+            # availability and lifecycle migrations installed by the suites below.
+            case "$(basename "$migration")" in 202611300005_pos_customizations.sql|202612*.sql) continue ;; esac
             case "$(basename "$migration")" in 202611200002_sales_order_impact_history.sql|202611240001_sale_impact_history.sql|202611300001_merchandise_catalog.sql|202611300002_shared_read_performance.sql|202611300003_demo_lead_times.sql|202611300004_mrp_eoq_review.sql) continue ;; esac
             # Apply online-order migrations after their supporting availability and lifecycle suites.
             if [ "$(basename "$migration")" = 202611210002_customer_rewards.sql ] || [ "$(basename "$migration")" = 202611220001_delivery_orders.sql ] || [ "$(basename "$migration")" = 202611220002_pizza_substitutions.sql ] || [ "$(basename "$migration")" = 202611220003_pizza_topping_omissions.sql ] || [ "$(basename "$migration")" = 202611230001_order_card_details.sql ]; then continue; fi
@@ -148,6 +151,12 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/sql/mrp-eoq.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/shared-read-performance.sql
           node tests/sql/mrp-eoq-concurrency.mjs
+          # These latest main migrations need the tested fulfillment/catalog
+          # setup above. The POS migration was renamed; its bytes are unchanged.
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/202611300005_pos_customizations.sql
+          for migration in supabase/migrations/202612*.sql; do
+            psql -v ON_ERROR_STOP=1 -f "$migration"
+          done
       - name: Publish database diagnostic on failure
         if: failure()
         env:

@@ -3,7 +3,7 @@ import {AlertTriangle, ArrowLeftRight, ArrowUpRight, BookOpen, Boxes, CalendarCl
 import {InventoryDialog} from './InventoryDialog';
 import {localDate, planLead, shiftDate} from './sharedMrp';
 import type {calculateMrp, PlanRow, PlanSnapshot} from './sharedMrp';
-import {hasMrpDraft, existingPurchaseDrafts, mrpPurchaseChoice, materialStatus, purchaseBlocker, rowKey, suggestedPacks, suggestedUnits, totalRequirement} from './mrpWorkspaceLogic';
+import {parentComponentView, hasMrpDraft, existingPurchaseDrafts, mrpPurchaseChoice, materialStatus, purchaseBlocker, rowKey, suggestedPacks, suggestedUnits, totalRequirement} from './mrpWorkspaceLogic';
 import type {PurchaseMode} from './mrpWorkspaceLogic';
 import './mrp.css';
 
@@ -73,6 +73,7 @@ export function MrpWorkspace(props: Props) {
   const dueRows = rows.filter(row => row.actions.some(action => action.orderBy <= data.today));
   const transferRows = rows.filter(row => row.transfer.length);
   const detail = rows.find(row => row.item.sku === detailSku);
+  const parentGroups=parentComponentView(data,here);
   const parents = data.items.filter(item => data.bom.some(line => line.parent_sku === item.sku));
   const parent = parents.find(item => item.sku === parentSku) ?? parents.find(item => item.category === 'Pizza') ?? parents[0];
   const componentLines = data.bom.filter(line => line.parent_sku === parent?.sku);
@@ -124,6 +125,15 @@ export function MrpWorkspace(props: Props) {
           <Metric label="Due now or overdue" value={dueRows.length} note="Purchase or production actions to review" icon={Clock3} tone={dueRows.length ? 'red' : 'green'}/>
           <Metric label="Possible transfers" value={transferRows.length} note="Items with surplus stock at another location" icon={ArrowLeftRight} tone="green"/>
         </div>
+        <section className="panel mrpw-parent-panel" aria-labelledby="mrpw-parent-title">
+          <div className="mrpw-panel-head"><div><h2 id="mrpw-parent-title">Parent items & all components</h2><p>{location?.name} · {parentGroups.length} parent recipes · {parentGroups.filter(group=>group.quantity>0).length} with confirmed demand</p></div><span className="mrpw-status info">Full BOM hierarchy</span></div>
+          <p className="mrpw-parent-explanation">Every parent and child is shown, including nested subassemblies and components already covered by stock. Recipe totals are directly ordered parent quantities × the standard BOM, before inventory netting. Use Component requirements below for shortages and purchase suggestions; these recipe totals are not additional orders.</p>
+          {parentGroups.map(group=><details className="mrpw-parent-group" key={group.item.sku} open data-parent-sku={group.item.sku}><summary><span><b>{group.item.name}</b><small>{group.item.sku} · {group.nodes.length-1} component entries</small></span><span className="mrpw-parent-demand">{qty(group.quantity)} {group.item.base_unit} directly ordered<small>{group.orderNumbers.length?group.orderNumbers.map(number=>'Order '+number).join(', '):'No direct parent orders in this four-week view'}</small></span></summary>
+            {group.customized&&<p className="mrpw-parent-explanation">Some orders have ingredient changes. This hierarchy shows the standard BOM; review their saved choices in Sales Orders before preparing them.</p>}
+            <div className="mrpw-parent-scroll" tabIndex={0} role="region" aria-label={'BOM for '+group.item.name}><table className="mrpw-parent-table"><thead><tr><th>PARENT / COMPONENT</th><th>ROLE</th><th className="right">PER IMMEDIATE PARENT</th><th className="right">RECIPE TOTAL BEFORE STOCK</th><th className="right">LEAD TIME</th></tr></thead><tbody>{group.nodes.map(node=><tr key={node.key} data-item-sku={node.item.sku} className={node.depth===0?'mrpw-parent-root':''}><td><div className="mrpw-bom-node" style={{paddingLeft:Math.min(node.depth,5)*16}}><b>{node.item.name}</b><small>{node.item.sku}{node.parentName?' · Part of '+node.parentName:''}{!node.item.active?' · Inactive':''}</small></div></td><td><span className={'mrpw-bom-role '+(node.depth===0?'parent':node.made?'subassembly':'')}>{node.depth===0?'Parent item':node.made?'Subassembly':'Component'}</span></td><td className="right">{node.perParent===null?'—':qty(node.perParent)+' '+node.item.base_unit}</td><td className="right"><b>{qty(node.total)}</b> {node.item.base_unit}</td><td className="right">{planLead(data,node.item)} days</td></tr>)}</tbody></table></div>
+          </details>)}
+          {!parentGroups.length&&<p className="mrpw-parent-explanation">No parent BOMs are configured in the shared catalog yet.</p>}
+        </section>
         <section className="panel mrpw-plan-panel">
           <div className="mrpw-panel-head"><div><h2>Component requirements</h2><p>{location?.name} · {visible.length} {visible.length === 1 ? 'item' : 'items'} shown</p></div><div className="mrpw-filters"><label className="mrpw-search"><Search size={16}/><input aria-label="Search MRP components" placeholder="Search component or SKU" value={search} onChange={event => setSearch(event.target.value)}/>{search && <button aria-label="Clear MRP search" onClick={() => setSearch('')}><X size={14}/></button>}</label><label className="mrpw-filter-label">Show<select aria-label="Filter MRP requirements" value={filter} onChange={event => setFilter(event.target.value)}><option value="demand">Items with demand</option><option value="actions">Action needed</option><option value="buy">Purchased with demand</option><option value="make">Made in house with demand</option><option value="all">All items</option></select></label></div></div>
           <div className="mrpw-period-controls" aria-label="Requirement periods"><div role="group" aria-label="Requirement view"><button className="button secondary" aria-pressed={period==='weeks'} onClick={()=>setPeriod('weeks')}>Weekly</button><button className="button secondary" aria-pressed={period==='days'} onClick={()=>setPeriod('days')}>Daily</button></div>{period==='days'&&<div><button className="button secondary" disabled={dailyWeek===0} onClick={()=>setDailyWeek(n=>n-1)}>Previous week</button><span>Week {dailyWeek+1} · {date(shiftDate(data.today,dailyWeek*7))}–{date(shiftDate(data.today,dailyWeek*7+6))}</span><button className="button secondary" disabled={dailyWeek===3} onClick={()=>setDailyWeek(n=>n+1)}>Next week</button></div>}</div>
