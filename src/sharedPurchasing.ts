@@ -8,21 +8,21 @@ import {businessDate} from './domain.ts';
 import {supplierMetrics} from './purchasing.ts';
 
 export type SharedSupplier={id:string;name:string;contact_name:string|null;email:string|null;phone:string|null;address:string|null;quoted_lead_days:number;payment_terms_days:number;erp_active:boolean;erp_notes:string;erp_revision:number};
-export type SharedItem={sku:string;name:string;barcode:string;category:string;base_unit:string;purchase_unit:string;conversion_factor:number;unit_cost:number;shelf_life_days:number|null;supplier_id:string|null;active:boolean;made:boolean};
-export type SharedPO={id:string;po_no:string;supplier_id:string;ship_to_location_id:string;ordered_at:string;expected_at:string;received_at:string|null;status:string;erp_notes:string;erp_revision:number;erp_quoted_lead_days:number|null;erp_payment_terms_days:number|null;erp_legacy_received_at:string|null;erp_mrp_required_on?:string|null;erp_mrp_order_by?:string|null};
+export type SharedItem={sku:string;name:string;barcode:string;category:string;base_unit:string;purchase_unit:string;conversion_factor:number;unit_cost:number;shelf_life_days:number|null;supplier_id:string|null;supplier_ids?:string[];erp_unit_review_note?:string|null;active:boolean;made:boolean};
+export type SharedPO={id:string;po_no:string;supplier_id:string;ship_to_location_id:string;ordered_at:string;expected_at:string;received_at:string|null;status:string;erp_notes:string;erp_revision:number;erp_quoted_lead_days:number|null;erp_payment_terms_days:number|null;erp_legacy_received_at:string|null;erp_tax_rate?:number|null;erp_mrp_required_on?:string|null;erp_mrp_order_by?:string|null};
 export type SharedLine={id:string;purchase_order_id:string;item_sku:string;quantity_purchase:number;quantity_received_purchase:number;unit_price_purchase:number};
-export type SharedReceipt={id:string;purchase_order_id:string;received_on:string;location_id:string;final_delivery:boolean;tax_amount:number;created_at:string};
+export type SharedReceipt={id:string;purchase_order_id:string;received_on:string;location_id:string;final_delivery:boolean;tax_amount:number;erp_tax_rate?:number|null;created_at:string};
 export type SharedReceiptLine={id:string;receipt_id:string;purchase_order_line_id:string;quantity_purchase:number;unit_price_purchase:number};
 export type SharedInvoice={id:string;erp_invoice_number?:number|null;purchase_order_id:string;amount:number;due_at:string;paid_at:string|null;created_at:string;erp_invoice_date:string|null;erp_receipt_id:string|null;erp_revision:number};
 export type SharedPayment={id:string;invoice_id:string;paid_on:string;amount:number;reference:string;created_by:string};
 export type SharedReview={id:string;supplier_id:string;decision:'Keep'|'Watch'|'Replace';notes:string;created_by:string;created_at:string};
 export type SharedAudit={id:string;action:string;resource_id:string|null;before_value:unknown;after_value:unknown;created_by:string;created_at:string};
 export type SharedOptions={order_cost:number;holding_rate:number;safety_days:number;review_days:number;revision:number};
-export type PurchasingSnapshot={version:1;userId:string;today:string;suppliers:SharedSupplier[];items:SharedItem[];locations:{id:string;name:string}[];orders:SharedPO[];lines:SharedLine[];receipts:SharedReceipt[];receiptLines:SharedReceiptLine[];invoices:SharedInvoice[];payments:SharedPayment[];reviews:SharedReview[];inventoryReviews:{id:string;notes:string;created_at:string;created_by:string}[];audit:SharedAudit[];options:SharedOptions;stock:Record<string,number>;dailyUsage:Record<string,number>};
+export type PurchasingSnapshot={version:1;userId:string;today:string;supplierTaxRate:number;suppliers:SharedSupplier[];items:SharedItem[];locations:{id:string;name:string}[];orders:SharedPO[];lines:SharedLine[];receipts:SharedReceipt[];receiptLines:SharedReceiptLine[];invoices:SharedInvoice[];payments:SharedPayment[];reviews:SharedReview[];inventoryReviews:{id:string;notes:string;created_at:string;created_by:string}[];audit:SharedAudit[];options:SharedOptions;stock:Record<string,number>;dailyUsage:Record<string,number>};
 export function readPurchasingSnapshot(value:unknown):PurchasingSnapshot{
  if(!value||typeof value!=='object')throw Error('Invalid purchasing response.');
  const data=value as PurchasingSnapshot;
- if(data.version!==1||typeof data.userId!=='string'||typeof data.today!=='string'||!data.options)throw Error('Purchasing schema is unavailable or has a different version.');
+ if(data.version!==1||typeof data.userId!=='string'||typeof data.today!=='string'||!data.options||!Number.isFinite(data.supplierTaxRate)||data.supplierTaxRate<0||data.supplierTaxRate>1)throw Error('Purchasing schema is unavailable or has a different version.');
  for(const name of ['suppliers','items','locations','orders','lines','receipts','receiptLines','invoices','payments','reviews','inventoryReviews','audit'] as const)if(!Array.isArray(data[name]))throw Error('Incomplete purchasing response: '+name);
  return data;
 }
