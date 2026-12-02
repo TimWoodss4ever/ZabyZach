@@ -1,3 +1,4 @@
+import {cleanPurchaseOrderCode,looksLikePurchaseOrderCode,matchesPurchaseOrderCode} from './purchaseOrderCode.ts';
 export {purchasePackPrice} from './replenishmentPolicy.ts';
 import {replenishmentPolicy,matchingDrafts} from './replenishmentPolicy.ts';
 import {matchesItemQuery} from './itemSearch.ts';
@@ -12,7 +13,7 @@ export type SharedPO={id:string;po_no:string;supplier_id:string;ship_to_location
 export type SharedLine={id:string;purchase_order_id:string;item_sku:string;quantity_purchase:number;quantity_received_purchase:number;unit_price_purchase:number};
 export type SharedReceipt={id:string;purchase_order_id:string;received_on:string;location_id:string;final_delivery:boolean;tax_amount:number;created_at:string};
 export type SharedReceiptLine={id:string;receipt_id:string;purchase_order_line_id:string;quantity_purchase:number;unit_price_purchase:number};
-export type SharedInvoice={id:string;purchase_order_id:string;amount:number;due_at:string;paid_at:string|null;created_at:string;erp_invoice_date:string|null;erp_receipt_id:string|null;erp_revision:number};
+export type SharedInvoice={id:string;erp_invoice_number?:number|null;purchase_order_id:string;amount:number;due_at:string;paid_at:string|null;created_at:string;erp_invoice_date:string|null;erp_receipt_id:string|null;erp_revision:number};
 export type SharedPayment={id:string;invoice_id:string;paid_on:string;amount:number;reference:string;created_by:string};
 export type SharedReview={id:string;supplier_id:string;decision:'Keep'|'Watch'|'Replace';notes:string;created_by:string;created_at:string};
 export type SharedAudit={id:string;action:string;resource_id:string|null;before_value:unknown;after_value:unknown;created_by:string;created_at:string};
@@ -52,7 +53,8 @@ export function purchasingRule(d:PurchasingSnapshot,item:SharedItem){
  return{supplier,...replenishmentPolicy({daily,onHand,onOrder,factor,cost,lead:supplier?.quoted_lead_days??0,shelfLife:item.shelf_life_days,options:o})};
 }
 export function searchSharedOrders(d:PurchasingSnapshot,query:string){
- const parsed=parsePurchasingQuery(query),q=parsed.query.toLowerCase();if(!q)return{orders:d.orders,items:[] as SharedItem[]};
+ const parsed=parsePurchasingQuery(cleanPurchaseOrderCode(query)),q=parsed.query.toLowerCase();if(!q)return{orders:d.orders,items:[] as SharedItem[]};
+ if(!parsed.skuOnly&&looksLikePurchaseOrderCode(query))return{orders:d.orders.filter(p=>matchesPurchaseOrderCode(p,query)),items:[] as SharedItem[]};
  const matched=d.items.filter(i=>matchesItemQuery(i,query)),skus=new Set(matched.map(i=>i.sku));
  const orders=d.orders.filter(p=>(!parsed.skuOnly&&(p.id.toLowerCase()===q||purchaseOrderBarcode(p).toLowerCase()===q||(p.po_no+' '+(d.suppliers.find(s=>s.id===p.supplier_id)?.name??'')).toLowerCase().includes(q)))||poLines(d,p.id).some(l=>skus.has(l.item_sku)));
  return{orders,items:matched};
