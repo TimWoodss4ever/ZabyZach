@@ -251,3 +251,12 @@
 .mrpw-notice>.button{max-width:100%;white-space:normal;height:auto;min-height:36px;text-align:center}
 
 .mrpw-item-role{display:inline-block;margin-top:5px;padding:2px 6px;border-radius:8px;background:#eef3f7;color:#587286;font-size:9px;line-height:1.5}.mrpw-item-role.is-parent{background:#e4eff8;color:#215e89}.mrpw-all-items-note{padding:12px 18px;background:#f5f9fc;border-block:1px solid #e4ebf2;color:#617c91}.mrpw-all-items-note h3{font-size:12px;margin:0 0 5px;color:#2c536f}.mrpw-all-items-note p{font-size:11px;line-height:1.7;margin:0}
+
+/* Selection stays actionable while reading a long catalog. */
+.mrpw-plan-panel { overflow: clip; }
+.mrpw-selection-bar { position: sticky; top: 66px; z-index: 4; border-bottom: 1px solid var(--line); box-shadow: 0 3px 8px #092e5308; }
+.mrpw-selection-bar > div { min-width: 0; }
+.mrpw-selection-bar > div:first-child { flex: 1 1 260px; }
+.mrpw-selection-bar > div:last-child { flex-wrap: wrap; }
+.mrpw-table tbody tr[data-selected="true"] td { background: #eaf3fc; }
+.mrpw input[type="checkbox"]:disabled { cursor: not-allowed; opacity: .4; }

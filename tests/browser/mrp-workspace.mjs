@@ -28,8 +28,18 @@ try {
  assert.equal(await page.locator('.mrpw-banner-symbol').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(9, 46, 83)','matches app navy');
  await page.screenshot({path:output+'/requirements-desktop.png',fullPage:true});
  await page.getByRole('button',{name:'Daily',exact:true}).click();await page.getByRole('button',{name:'Next week',exact:true}).click();assert.match(await page.locator('.mrpw-period-controls').innerText(),/Week 2/);assert.equal(await page.locator('.mrpw-table thead th').count(),13);await page.getByRole('button',{name:'Weekly',exact:true}).click();
+ const selectAll=page.getByRole('checkbox',{name:'Select all eligible visible purchase suggestions'});
+ const reviewDrafts=page.getByRole('button',{name:/Review PO drafts/});
+ await selectAll.check();assert.equal(await selectAll.isChecked(),true);assert.equal(await reviewDrafts.isEnabled(),true);
+ assert.equal(await page.locator('.mrpw-table tbody input[type=checkbox]:enabled:not(:checked)').count(),0,'select-all checks every eligible visible row');
+ assert.equal(await page.locator('.mrpw-table tbody input[type=checkbox]:disabled:checked').count(),0,'never selects covered or made items');
+ await selectAll.uncheck();assert.equal(await reviewDrafts.isEnabled(),false);
  const sauce=page.getByRole('checkbox',{name:'Select Pizza sauce for PO draft',exact:true});
  assert.equal(await sauce.isEnabled(),true);await sauce.check();
+ assert.equal(await reviewDrafts.isEnabled(),true);assert.equal(await table.locator('tr[data-item-sku="1002"]').getAttribute('data-selected'),'true');
+ await sauce.focus();await page.keyboard.press('Space');assert.equal(await sauce.isChecked(),false);assert.equal(await reviewDrafts.isEnabled(),false);await page.keyboard.press('Space');assert.equal(await sauce.isChecked(),true);assert.equal(await reviewDrafts.isEnabled(),true);
+ await table.locator('tbody tr').last().scrollIntoViewIfNeeded();assert.equal(await reviewDrafts.isVisible(),true);assert.equal(await reviewDrafts.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}),true,'review remains in viewport while reading lower rows');
+
  await page.getByRole('button',{name:'View plan for Pizza sauce',exact:true}).click();
  let dialog=page.getByRole('dialog');await dialog.waitFor();
  assert.match(await dialog.innerText(),/Dated requirement calculation/);assert.match(await dialog.innerText(),/1 #10 can = 106 oz/);assert.match(await dialog.innerText(),/Order 4182/);
@@ -79,6 +89,7 @@ try {
  for(const width of [1440,960,768,390,360]){
   await page.setViewportSize({width,height:1000});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'no page overflow at '+width);
+  assert.equal(await reviewDrafts.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;}),true,'review button fits at '+width);
   await page.screenshot({path:output+'/requirements-'+width+'.png',fullPage:true});
  }
  await page.locator('.mrpw-item').filter({hasText:'Shredded mozzarella'}).click();
