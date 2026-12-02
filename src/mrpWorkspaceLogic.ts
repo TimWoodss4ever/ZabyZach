@@ -1,5 +1,5 @@
 import {matchingDrafts,purchasePackPrice,replenishmentPolicy} from './replenishmentPolicy.ts';
-import {calculateMrp,localDate,shiftDate} from './sharedMrp.ts';
+import {calculateMrp,planLead} from './sharedMrp.ts';
 import type {PlanRow, PlanSnapshot} from './sharedMrp.ts';
 
 export const totalRequirement = (row: PlanRow) => row.gross.reduce((sum, qty) => sum + qty, 0);
@@ -68,28 +68,21 @@ export function buildMrpDrafts(data: PlanSnapshot, rows: PlanRow[],mode:Purchase
   return {revision:data.revision, orders: [...groups.values()]};
 }
 
-// Read-only recipe visibility. Do not feed these pre-netting quantities into
-// calculateMrp or purchasing: stocked parents can cover their children already.
-export function parentComponentView(data:PlanSnapshot,location:string){
- const catalog=new Map(data.items.map(item=>[item.sku,item]));
- const recipes=new Map<string,PlanSnapshot['bom']>();
- for(const line of data.bom)recipes.set(line.parent_sku,[...(recipes.get(line.parent_sku)??[]),line]);
- const eligible=new Map(data.orders.filter(order=>order.location_id===location&&order.status==='Order Placed'&&!order.erp_prepared_at&&!order.erp_sale_id&&localDate(order.pickup_at)<shiftDate(data.today,28)).map(order=>[order.id,order]));
- return [...recipes.keys()].map(sku=>{
-  const item=catalog.get(sku);if(!item)throw Error('Missing parent item: '+sku);
-  const lines=data.lines.filter(line=>line.item_sku===sku&&eligible.has(line.order_id));
-  const quantity=lines.reduce((n,line)=>n+Number(line.quantity),0);
-  const orderNumbers=[...new Set(lines.map(line=>eligible.get(line.order_id)!.erp_order_number))];
-  type Node={key:string;item:NonNullable<typeof item>;depth:number;parentName:string|null;perParent:number|null;total:number;made:boolean};
-  const nodes:Node[]=[];
-  const visit=(current:string,depth:number,perParent:number|null,total:number,path:string[],parentName:string|null)=>{
-   if(path.includes(current))throw Error('BOM cycle at '+current);
-   const part=catalog.get(current);if(!part)throw Error('Missing component item: '+current);
-   if(!Number.isFinite(total)||total<0)throw Error('Invalid recipe quantity for '+part.name);
-   nodes.push({key:[...path,current].join('/'),item:part,depth,parentName,perParent,total,made:recipes.has(current)});
-   for(const child of recipes.get(current)??[]){const amount=Number(child.quantity);if(!Number.isFinite(amount)||amount<=0)throw Error('Invalid BOM quantity for '+part.name);visit(child.component_sku,depth+1,amount,total*amount,[...path,current],part.name);}
-  };
-  visit(sku,0,null,quantity,[],null);
-  return{item,quantity,orderNumbers,customized:lines.some(line=>Object.keys(line.erp_substitutions??{}).length>0),nodes};
- }).sort((a,b)=>Number(b.quantity>0)-Number(a.quantity>0)||a.item.name.localeCompare(b.item.name)||a.item.sku.localeCompare(b.item.sku));
+// Display every catalog SKU once in the existing requirements table. The
+// planning engine deliberately omits quiet made items; their zero display rows
+// must never be treated as new demand, receipts or purchase suggestions.
+export function componentRequirementRows(data:PlanSnapshot,planRows:PlanRow[],location:string):PlanRow[]{
+ const rows=new Map(planRows.filter(row=>row.location===location).map(row=>[row.item.sku,row]));
+ for(const item of data.items){
+  if(rows.has(item.sku))continue;
+  rows.set(item.sku,{item,location,made:data.bom.some(line=>line.parent_sku===item.sku),lead:planLead(data,item),onHand:0,onOrder:0,gross:[0,0,0,0],net:[0,0,0,0],receipts:[0,0,0,0],projected:[0,0,0,0],actions:[],sources:[],transfer:[],timeline:[]});
+ }
+ return [...rows.values()];
+}
+export function requirementRole(data:PlanSnapshot,sku:string){
+ const parent=data.bom.some(line=>line.parent_sku===sku),component=data.bom.some(line=>line.component_sku===sku);
+ return parent?(component?'Parent & component':'Parent'):(component?'Component':'Standalone item');
+}
+export function requirementRoleOrder(data:PlanSnapshot,sku:string){
+ return ['Parent','Parent & component','Component','Standalone item'].indexOf(requirementRole(data,sku));
 }

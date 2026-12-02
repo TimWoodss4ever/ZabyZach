@@ -1,7 +1,7 @@
 // Real browser interaction with synthetic data. No Supabase client is imported.
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 const output='test-results/mrp';await mkdir(output,{recursive:true});
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','tests/browser/fixture','--config','tests/browser/fixture/vite.config.ts'],{stdio:['ignore','pipe','pipe']});
@@ -15,13 +15,16 @@ try {
  await page.goto('http://127.0.0.1:4178/');
  await page.getByRole('heading',{name:'Four-week material plan'}).waitFor();
  assert.equal(await page.locator('.mrpw-table tbody tr').count()>5,true);
- await page.getByRole('heading',{name:'Parent items & all components',exact:true}).waitFor();
- const parentRecipe=page.locator('.mrpw-parent-group').filter({hasText:'Large Pepperoni Pizza'}).first();
- assert.equal(await parentRecipe.getAttribute('open')!==null,true,'all child levels are initially expanded');
- assert.match(await parentRecipe.innerText(),/Parent item/);assert.match(await parentRecipe.innerText(),/House-made dough ball/);assert.match(await parentRecipe.innerText(),/Bread flour/);assert.match(await parentRecipe.innerText(),/Subassembly/);
- assert.equal(await parentRecipe.locator('input[type=checkbox]').count(),0,'reference recipes cannot create duplicate purchases');
- await parentRecipe.locator('summary').click();assert.equal(await parentRecipe.getAttribute('open'),null);await parentRecipe.locator('summary').click();
-
+ assert.equal(await page.getByRole('heading',{name:'Parent items & all components',exact:true}).count(),0,'the rejected separate hierarchy is removed');
+ assert.equal(await page.getByLabel('Filter MRP requirements').inputValue(),'all','all parents and children are visible by default');
+ const catalog=JSON.parse(await readFile('tests/browser/fixture/fixture.json','utf8'));
+ const table=page.locator('.mrpw-table');
+ assert.equal(await table.locator('tbody tr').count(),catalog.items.length);
+ const displayed=await table.locator('tbody tr').evaluateAll(rows=>rows.map(row=>row.getAttribute('data-item-sku')));
+ assert.equal(new Set(displayed).size,displayed.length,'the existing table has one row per SKU');
+ assert.equal(await table.locator('tbody tr').first().getAttribute('data-item-role'),'Parent','parents are listed first');
+ assert.equal(await table.locator('tr[data-item-sku="1030"]').getAttribute('data-item-role'),'Parent & component');
+ assert.equal(await table.locator('tr[data-item-sku="1001"]').count(),1,'nested child remains in the same table');
  assert.equal(await page.locator('.mrpw-banner-symbol').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(9, 46, 83)','matches app navy');
  await page.screenshot({path:output+'/requirements-desktop.png',fullPage:true});
  await page.getByRole('button',{name:'Daily',exact:true}).click();await page.getByRole('button',{name:'Next week',exact:true}).click();assert.match(await page.locator('.mrpw-period-controls').innerText(),/Week 2/);assert.equal(await page.locator('.mrpw-table thead th').count(),13);await page.getByRole('button',{name:'Weekly',exact:true}).click();
@@ -57,6 +60,13 @@ try {
  assert.equal(await page.getByRole('tab',{name:'Requirements',exact:true}).getAttribute('aria-selected'),'true');
  await page.getByLabel('MRP planning location').selectOption('commissary');
  await page.getByRole('heading',{name:'No confirmed demand at this location'}).waitFor();
+ assert.equal(await table.locator('tbody tr').count(),catalog.items.length,'empty-demand location still shows all parent and component rows');
+ const quietParent=catalog.items.find(item=>catalog.bom.some(line=>line.parent_sku===item.sku));
+ const quietRow=table.locator('tr[data-item-sku="'+quietParent.sku+'"]');
+ assert.match(await quietRow.innerText(),/No demand/);
+ assert.equal(await quietRow.getByRole('checkbox').isEnabled(),false,'display-only quiet parent cannot create a purchase');
+ await page.getByRole('button',{name:'View plan for '+quietParent.name,exact:true}).click();await page.getByRole('dialog').waitFor();await page.keyboard.press('Escape');
+
  await page.getByLabel('MRP planning location').selectOption('provo');
  await page.getByLabel('Search MRP components').fill('pepperoni');
  for(const text of await page.locator('.mrpw-item').allInnerTexts())assert.match(text.toLowerCase(),/pepperoni/);
