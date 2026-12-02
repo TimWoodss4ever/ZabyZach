@@ -1,3 +1,4 @@
+import {cleanPurchaseOrderCode,looksLikePurchaseOrderCode,matchesPurchaseOrderCode} from './purchaseOrderCode.ts';
 import {parseItemQuery as parsePurchasingQuery,matchingItems} from './itemSearch.ts';
 import type {PurchasingSnapshot,SharedPO,SharedLine} from './sharedPurchasing.ts';
 import {poLines} from './sharedPurchasing.ts';
@@ -21,17 +22,17 @@ export type ReceivingScanResult=
  |{kind:'detail';order:SharedPO;message:string}
  |{kind:'none';message:string};
 export function resolveReceivingScan(d:PurchasingSnapshot,value:string):ReceivingScanResult{
- const parsed=parsePurchasingQuery(value),q=parsed.query.toLowerCase();
+ const parsed=parsePurchasingQuery(cleanPurchaseOrderCode(value)),q=parsed.query.toLowerCase();
  if(!q)return{kind:'none',message:'Scan a PO or item barcode, or enter its number.'};
- const exact=parsed.skuOnly?[]:d.orders.filter(p=>purchaseOrderBarcode(p).toLowerCase()===q||p.po_no.toLowerCase()===q||p.id.toLowerCase()===q);
+ const exact=parsed.skuOnly?[]:d.orders.filter(p=>matchesPurchaseOrderCode(p,value));
  if(exact.length){
   const order=exact[0];
   if(exact.length>1)return{kind:'none',message:'More than one purchase order has this identifier. Choose the order from the list.'};
   if(['Order Sent','Partially Received'].includes(order.status)&&receivingLines(d,order).length)return{kind:'receive',order};
   return{kind:'detail',order,message:order.status==='Draft'?'This PO is a draft. Issue it before receiving.':'This PO has no outstanding delivery to receive. Its record is shown below.'};
  }
- if(q.startsWith('zpo:'))return{kind:'none',message:'No shared purchase order matches this PO barcode.'};
- const items=matchingItems(d.items,value);
+ if(looksLikePurchaseOrderCode(value))return{kind:'none',message:'No shared purchase order matches this PO barcode.'};
+ const items=matchingItems(d.items,cleanPurchaseOrderCode(value));
  if(items.length!==1)return{kind:'none',message:items.length?'Several items match this name. Choose an item from the search results below, then find its delivery.':'No item or PO matches. Try part of the item name, its SKU, or its stored barcode.'};
  if(items[0].made)return{kind:'none',message:items[0].name+' is made in house. Use Production to make it; its barcode is available in Barcode Labels.'};
  const sku=items[0].sku;

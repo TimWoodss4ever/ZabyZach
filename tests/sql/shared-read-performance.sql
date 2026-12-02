@@ -50,3 +50,6 @@ select public.ci_assert((select digest=(select md5(coalesce(string_agg(to_jsonb(
 select public.ci_assert(not exists(select 1 from public.items where sku in('3000','3001','3101','3102','3103','3104','3105') and lead_days<>28),'merchandise lead time incorrect');
 select public.ci_assert(not exists(select 1 from public.items where sku in('1018','1051','1052','1053','1054','1055') and lead_days<>10),'soda lead time incorrect');
 \echo 'PASS: cache equivalence, unchanged-viewer reuse, write invalidation, caller identity/role guards, repeat-safe lead assumptions and financial/history preservation.'
+
+-- Verify the additive invoice identifiers alongside purchasing preservation.
+\ir invoice-numbers.sql
