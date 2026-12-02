@@ -266,3 +266,12 @@
 .mrpw-table th:nth-child(2), .mrpw-table td:nth-child(2) { left: 76px; }
 .mrpw-selection-reason { display: block; font-size: 10px; line-height: 1.45; color: #5c7186; white-space: normal; overflow-wrap: anywhere; }
 .mrpw-production-link { display: flex; align-items: center; gap: 5px; margin-top: 8px; padding: 5px 0; border: 0; background: transparent; color: #1d67a6; font-size: 11px; text-align: left; }
+
+/* Review selection is available for every item; purchasing remains eligibility-gated. */
+.mrpw-table .mrpw-check { width: 38px; min-width: 38px; max-width: 38px; padding: 12px 8px; }
+.mrpw-table th:nth-child(2), .mrpw-table td:nth-child(2) { left: 38px; }
+.mrpw-selection-review { display: grid; gap: 10px; }
+.mrpw-selection-review-item { border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
+.mrpw-selection-review-item h3 { margin: 0 0 6px; font-size: 14px; }
+.mrpw-selection-review-item p { font-size: 12px; color: #5c7186; line-height: 1.5; margin: 5px 0; }
+.mrpw-selection-review-item > div:last-child { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
