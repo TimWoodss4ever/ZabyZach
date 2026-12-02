@@ -6,7 +6,7 @@
     "src/InventoryAvailability.tsx": "abd334edcee9bc36d912e6f6b762ceb2fb9cf159e146d0e6ac6bf2bf19b61399",
     "src/InventoryDialog.tsx": "01bcf908c4c412bf4ab8a824917373c6704e32e1376783842449c0b14692cdcf",
     "src/InventoryWorkspaceData.ts": "ebc5a1bb3a5770fb54d4f37db41d5f041c8dce2d654b0cdf6d75e44ac43d2c3c",
-    "src/MrpWorkspace.tsx": "8173f9e07965641a8c6bfcd5e15f640c5c59877754b6f0c19c3dc5755bcbc6fd",
+    "src/MrpWorkspace.tsx": "d886f8f86477f519630c2273c0c496d2d2522899666163dd0f178e4fee9d5a83",
     "src/PizzaGuide.tsx": "b4ae1eee70bf0c55e80271f3a4c75b591153d89d8ec5c90df7808e82b91ec369",
     "src/PurchasingScreens.tsx": "4a96362b48d094f7068da0aba8aad45942e1c09cc096b84ca83195233e8f23ab",
     "src/SharedDashboard.tsx": "e9161be633e5d04b59476b4477559035d27f6cb3f830f8babf36c2bdf8ba222e",
@@ -37,8 +37,8 @@
     "src/inventoryManagement.ts": "a6caa8d5e3be871bdc023e7ac2da7077812a84333d70ab35e60665ee8e160e7d",
     "src/inventoryWorkspaceLogic.ts": "e78f6f39c7827ce7dfd1319c0c00194ebfbabac426d909263a65c9e12a5efb1b",
     "src/main.tsx": "4d605e4e596936f299d6e6812136d2a6dc54d1612ae42550962beeb747adc3c8",
-    "src/mrp.css": "8c58a30abc5f2ff1bdaa44b71e410f9386189869ba6bb7f72e5ade8029888c88",
-    "src/mrpWorkspaceLogic.ts": "956458a105b72c2dd62c17a27765e1082e71609055fac932affb78e5fb50304d",
+    "src/mrp.css": "242797724a33a270b8f94f8052f51b27966da4e65600f23a3627601912817296",
+    "src/mrpWorkspaceLogic.ts": "ba064a9801f942d78441113b1c675b54c7e5fd04c0e764982f9421c0d003b86d",
     "src/paymentFormatting.ts": "d00a885494ceaa928d394d71edf9a692a4a46543e6ebde3ebedb1d6fa6c09f4e",
     "src/pickup.ts": "7d9bd7130cb87bc0fc5e2dd9db15f0335a28a6e07535bfebcf304cebd009fdb5",
     "src/pizzaImages.ts": "f8ccb5ecb66b275769851a57fc1f14d3c3b4beab52a6530ebc42b5d2b977b854",
@@ -94,5 +94,6 @@
   },
   "nov30_review": "Based on supplied e807890290a69ed260e10cc5097a7c182427dda0; retained current teammate bytes. Scoped read coordination, shared settings and CSS changes are intentional. Older current-main fingerprints were stale before this update; no preservation assertions removed.",
   "combined_pr26_review": "Rebased only the MRP/EOQ policy, draft review/edit and duplicate protection features from PR26 onto supplied current main e807890. Latest delivery, rewards, merchandise, phone/number inputs and shared read optimizations retained. Existing assertions stay enabled.",
-  "mrp_parent_components_review": "Reviewed 8070521fc304f548d27c7f220d56c092257d36db. Intentional changes are the MRP hierarchy view/helper/styles and tests; no existing operational calculation or RPC changed. Refreshed fingerprints for those edits and stale fingerprints of exact, unchanged current-main files: src/InventoryAvailability.tsx, src/MrpWorkspace.tsx, src/PizzaGuide.tsx, src/inventoryManagement.ts, src/main.tsx, src/mrp.css, src/mrpWorkspaceLogic.ts, src/pizzaImages.ts, src/posCheckout.ts. POS and inventory/production prefixes remain the unchanged main code; all preservation assertions are retained."
+  "mrp_parent_components_review": "Reviewed 8070521fc304f548d27c7f220d56c092257d36db. Intentional changes are the MRP hierarchy view/helper/styles and tests; no existing operational calculation or RPC changed. Refreshed fingerprints for those edits and stale fingerprints of exact, unchanged current-main files: src/InventoryAvailability.tsx, src/MrpWorkspace.tsx, src/PizzaGuide.tsx, src/inventoryManagement.ts, src/main.tsx, src/mrp.css, src/mrpWorkspaceLogic.ts, src/pizzaImages.ts, src/posCheckout.ts. POS and inventory/production prefixes remain the unchanged main code; all preservation assertions are retained.",
+  "mrp_component_table_review": "Reviewed same-table parent/component display and removal of the separate PR33 hierarchy. Only those intentional display/helper/style fingerprints are updated. Core planning, purchase creation, unrelated source, SQL and prior fixes are retained."
 }
