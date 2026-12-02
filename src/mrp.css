@@ -260,3 +260,9 @@
 .mrpw-selection-bar > div:last-child { flex-wrap: wrap; }
 .mrpw-table tbody tr[data-selected="true"] td { background: #eaf3fc; }
 .mrpw input[type="checkbox"]:disabled { cursor: not-allowed; opacity: .4; }
+
+/* A purchase selector appears only where a purchase can actually be selected. */
+.mrpw-table .mrpw-check { width: 76px; min-width: 76px; max-width: 76px; padding: 12px 8px; text-align: center; }
+.mrpw-table th:nth-child(2), .mrpw-table td:nth-child(2) { left: 76px; }
+.mrpw-selection-reason { display: block; font-size: 10px; line-height: 1.45; color: #5c7186; white-space: normal; overflow-wrap: anywhere; }
+.mrpw-production-link { display: flex; align-items: center; gap: 5px; margin-top: 8px; padding: 5px 0; border: 0; background: transparent; color: #1d67a6; font-size: 11px; text-align: left; }

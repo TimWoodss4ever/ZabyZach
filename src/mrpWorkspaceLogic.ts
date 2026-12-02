@@ -19,6 +19,17 @@ export function purchaseBlocker(data: PlanSnapshot, row: PlanRow): string | null
   return null;
 }
 
+// Explain why a row has no purchase checkbox without changing eligibility.
+export function purchaseSelectionLabel(data:PlanSnapshot,row:PlanRow,recipeDemand=0):string|null{
+ if(!purchaseBlocker(data,row))return null;
+ if(row.made)return 'Make in house';
+ if(!row.actions.length)return totalRequirement(row)>0||recipeDemand>0?'Stock covers demand':'No demand';
+ if(!row.item.active)return 'Item inactive';
+ if(!Number.isFinite(Number(row.item.unit_cost))||Number(row.item.unit_cost)<0)return 'Review unit cost';
+ if(hasMrpDraft(data,row))return 'Draft to review';
+ return 'Supplier setup needed';
+}
+
 export function materialStatus(data: PlanSnapshot, row: PlanRow) {
   if (row.onHand < 0) return {label: 'Check stock', tone: 'warn'};
   if (hasMrpDraft(data, row)) return {label: 'Draft to review', tone: 'info'};
