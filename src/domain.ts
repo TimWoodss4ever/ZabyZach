@@ -3,7 +3,7 @@ import type { Supplier, PurchaseReceipt, SupplierInvoice, SupplierPayment, Inven
 import { upgradePurchasing, receivePurchaseOrder, isOpenPO, addDays, supplierForItem } from './purchasing.ts';
 export type Role = 'Manager' | 'Cashier' | 'Customer';
 export type Location = 'Provo Campus Store' | 'Orem Store' | 'Central Commissary';
-export type Item = { sku:string; name:string; category:'Pizza'|'Sides'|'Ingredient'|'Packaging'|'Beverage'|'Merchandise'; barcode:string; unit:'oz'|'each'; pack:string; factor:number; cost:number; price:number; shelf:number|null; supplier:string; lead:number; recipe?:Record<string,number>; makeToStock?:boolean };
+export type Item = { sku:string; name:string; category:'Pizza'|'Sides'|'Ingredient'|'Packaging'|'Beverage'|'Merchandise'; barcode:string; unit:'oz'|'fl oz'|'each'; pack:string; factor:number; cost:number; price:number; shelf:number|null; supplier:string; lead:number; recipe?:Record<string,number>; makeToStock?:boolean };
 export type Ledger = { id:string; date:string; item:string; location:Location; qty:number; unitCost:number; type:'Receipt'|'Sale'|'Transfer'|'Adjustment'|'Production'|'Waste'; reason?:string; reference:string };
 export type SaleInput = {id?:string;sku:string;qty:number;sauceSku?:string;adjustments?:Record<string,number>};
 export type LoyaltyCustomer={id:string;phone:string;name:string;createdAt:string;updatedAt:string};
@@ -31,21 +31,21 @@ export const items:Item[]=[
 {sku:'1012',name:'Sliced black olives',category:'Ingredient',barcode:'ZBZ-1012',unit:'oz',pack:'#10 can',factor:106,cost:.14,price:0,shelf:180,supplier:'Summit Dry Goods',lead:7},
 {sku:'1013',name:'Diced green peppers',category:'Ingredient',barcode:'ZBZ-1013',unit:'oz',pack:'3 lb bag',factor:48,cost:.10,price:0,shelf:7,supplier:'Mountain Produce',lead:2},
 {sku:'1014',name:'Diced red onions',category:'Ingredient',barcode:'ZBZ-1014',unit:'oz',pack:'3 lb bag',factor:48,cost:.08,price:0,shelf:10,supplier:'Mountain Produce',lead:2},
-{sku:'1015',name:'BBQ sauce',category:'Ingredient',barcode:'ZBZ-1015',unit:'oz',pack:'gallon',factor:128,cost:.07,price:0,shelf:90,supplier:'Summit Dry Goods',lead:7},
+{sku:'1015',name:'BBQ sauce',category:'Ingredient',barcode:'ZBZ-1015',unit:'fl oz',pack:'gallon',factor:128,cost:.07,price:0,shelf:90,supplier:'Summit Dry Goods',lead:7},
 {sku:'1016',name:'Garlic butter',category:'Ingredient',barcode:'ZBZ-1016',unit:'oz',pack:'2 lb tub',factor:32,cost:.12,price:0,shelf:30,supplier:'Wasatch Dairy Co.',lead:3},
 {sku:'1017',name:'Ranch dipping cup',category:'Sides',barcode:'ZBZ-1017',unit:'each',pack:'case of 100',factor:100,cost:.18,price:.75,shelf:60,supplier:'Cascade Beverage & Sides',lead:4},
 {sku:'1018',name:'Coca-Cola Original Taste (12 oz can)',category:'Beverage',barcode:'ZBZ-1018',unit:'each',pack:'case of 24',factor:24,cost:.35,price:1.50,shelf:270,supplier:'Cascade Beverage & Sides',lead:4},
 {sku:'1019',name:'Large pizza box',category:'Packaging',barcode:'ZBZ-1019',unit:'each',pack:'bundle of 50',factor:50,cost:.40,price:0,shelf:null,supplier:'Beehive Packaging',lead:10},
 {sku:'1020',name:'Breadstick bag',category:'Packaging',barcode:'ZBZ-1020',unit:'each',pack:'pack of 250',factor:250,cost:.10,price:0,shelf:null,supplier:'Beehive Packaging',lead:10},
 {sku:'1021',name:'Instant yeast',category:'Ingredient',barcode:'ZBZ-1021',unit:'oz',pack:'2 lb bag',factor:32,cost:.20,price:0,shelf:365,supplier:'Summit Dry Goods',lead:7},
-{sku:'1022',name:'Olive oil',category:'Ingredient',barcode:'ZBZ-1022',unit:'oz',pack:'1 gallon jug',factor:128,cost:.08,price:0,shelf:365,supplier:'Summit Dry Goods',lead:7},
+{sku:'1022',name:'Olive oil',category:'Ingredient',barcode:'ZBZ-1022',unit:'fl oz',pack:'1 gallon jug',factor:128,cost:.08,price:0,shelf:365,supplier:'Summit Dry Goods',lead:7},
 {sku:'1023',name:'Fine salt',category:'Ingredient',barcode:'ZBZ-1023',unit:'oz',pack:'50 lb sack',factor:800,cost:.01,price:0,shelf:730,supplier:'Summit Dry Goods',lead:7},
-{sku:'1024',name:'Filtered water',category:'Ingredient',barcode:'ZBZ-1024',unit:'oz',pack:'1 gallon equivalent',factor:128,cost:.001,price:0,shelf:30,supplier:'Provo Water Utility',lead:1},
+{sku:'1024',name:'Filtered water',category:'Ingredient',barcode:'ZBZ-1024',unit:'fl oz',pack:'1 gallon equivalent',factor:128,cost:.001,price:0,shelf:30,supplier:'Provo Water Utility',lead:1},
 {sku:'1030',name:'House-made dough ball (16 oz)',category:'Ingredient',barcode:'ZBZ-1030',unit:'each',pack:'each',factor:1,cost:0,price:0,shelf:2,supplier:'',lead:0,makeToStock:true,recipe:{'1001':9.6,'1024':5.8,'1021':.2,'1022':.25,'1023':.15}},
-{sku:'1031',name:'Zack’s house sauce',category:'Ingredient',barcode:'ZBZ-1031',unit:'oz',pack:'1 gallon jug',factor:128,cost:0.08,price:0,shelf:30,supplier:'Summit Dry Goods',lead:7},
-{sku:'1032',name:'Alfredo sauce',category:'Ingredient',barcode:'ZBZ-1032',unit:'oz',pack:'1 gallon jug',factor:128,cost:0.12,price:0,shelf:21,supplier:'Summit Dry Goods',lead:7},
-{sku:'1033',name:'Buffalo sauce',category:'Ingredient',barcode:'ZBZ-1033',unit:'oz',pack:'1 gallon jug',factor:128,cost:0.07,price:0,shelf:90,supplier:'Summit Dry Goods',lead:7},
-{sku:'1034',name:'Basil pesto sauce',category:'Ingredient',barcode:'ZBZ-1034',unit:'oz',pack:'1 gallon jug',factor:128,cost:0.18,price:0,shelf:21,supplier:'Summit Dry Goods',lead:7},
+{sku:'1031',name:'Zack’s house sauce',category:'Ingredient',barcode:'ZBZ-1031',unit:'fl oz',pack:'1 gallon jug',factor:128,cost:0.08,price:0,shelf:30,supplier:'Summit Dry Goods',lead:7},
+{sku:'1032',name:'Alfredo sauce',category:'Ingredient',barcode:'ZBZ-1032',unit:'fl oz',pack:'1 gallon jug',factor:128,cost:0.12,price:0,shelf:21,supplier:'Summit Dry Goods',lead:7},
+{sku:'1033',name:'Buffalo sauce',category:'Ingredient',barcode:'ZBZ-1033',unit:'fl oz',pack:'1 gallon jug',factor:128,cost:0.07,price:0,shelf:90,supplier:'Summit Dry Goods',lead:7},
+{sku:'1034',name:'Basil pesto sauce',category:'Ingredient',barcode:'ZBZ-1034',unit:'fl oz',pack:'1 gallon jug',factor:128,cost:0.18,price:0,shelf:21,supplier:'Summit Dry Goods',lead:7},
 {sku:'1040',name:'2 oz portion cup & lid',category:'Packaging',barcode:'ZBZ-1040',unit:'each',pack:'case of 250',factor:250,cost:.04,price:0,shelf:null,supplier:'Beehive Packaging',lead:10},
 {sku:'1041',name:'House sauce dipping cup',category:'Sides',barcode:'ZBZ-1041',unit:'each',pack:'each',factor:1,cost:0,price:.75,shelf:2,supplier:'',lead:0,recipe:{'1031':2,'1040':1}},
 {sku:'1042',name:'BBQ dipping cup',category:'Sides',barcode:'ZBZ-1042',unit:'each',pack:'each',factor:1,cost:0,price:.75,shelf:2,supplier:'',lead:0,recipe:{'1015':2,'1040':1}},

@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {convertPurchaseToBaseUnits,cumulativeReceiptTax,searchReturnRecords,validateDeliveryRouteQuote} from '../src/erpWorkflowRules.ts';
+
+assert.equal(convertPurchaseToBaseUnits(2,48),96,'two 3 lb mushroom bags become 96 ounces of inventory');
+assert.throws(()=>convertPurchaseToBaseUnits(2,0),/conversion/,'a missing pack conversion is not guessed');
+const firstTax=cumulativeReceiptTax(0,50,.0725,0);
+const secondTax=cumulativeReceiptTax(50,50,.0725,firstTax);
+assert.equal(firstTax,3.63,'the first $50 partial receipt rounds to $3.63 tax');
+assert.equal(secondTax,3.62,'the second receipt reconciles cumulative tax to $7.25');
+assert.equal(firstTax+secondTax,7.25,'partial receipts do not double-charge rounding cents');
+const allReceipts=[{receipt_no:'43',id:'a',customer_name:'Maya',location_name:'Provo'},{receipt_no:'44',id:'b',customer_name:'Jordan',location_name:'Orem'}];
+assert.deepEqual(searchReturnRecords(allReceipts,'44').map(row=>row.receipt_no),['44'],'receipt search finds the visible receipt number across the full supplied list');
+assert.equal(searchReturnRecords(allReceipts,' jordan ').length,1,'return search is case and whitespace insensitive');
+const quote={minutes:20,address:'100 Main St, Provo, UT 84601',routeQuoteId:'quote-1',now:100,expiresAt:200,userId:'customer-1',quoteUserId:'customer-1'};
+assert.equal(validateDeliveryRouteQuote(quote),true,'a matching, fresh 20-minute server quote is acceptable');
+assert.equal(validateDeliveryRouteQuote({...quote,minutes:21}),false,'a route over twenty minutes is rejected');
+assert.equal(validateDeliveryRouteQuote({...quote,quoteUserId:'someone-else'}),false,'a route quote cannot be used by another customer');
+assert.equal(validateDeliveryRouteQuote({...quote,expiresAt:100}),false,'an expired route quote is rejected');
+
+const migration=await readFile('supabase/migrations/202612020002_operational_workflows.sql','utf8');
+assert.match(migration,/round\(\(have\+amount\)\*coalesce\(po\.erp_tax_rate,0\),2\)-cost/,'receipt tax is computed from cumulative goods and frozen PO tax, subtracting tax already invoiced');
+assert.match(migration,/route\.user_id<>auth\.uid\(\).*route\.delivery_address<>address.*route\.location_name<>location_name/s,'delivery quote is bound to customer, address, and store');
+assert.match(migration,/route\.expires_at<=clock_timestamp\(\).*route\.request_id is distinct from p_request/s,'expired quotes are rejected except for the same idempotent checkout retry');
+assert.match(migration,/one_way_minutes integer not null check\(one_way_minutes between 1 and 20\)/,'stored delivery routes cannot exceed twenty minutes');
+assert.match(migration,/erp_item_suppliers/,'item supplier links are stored in an additive table');
+assert.match(migration,/drop constraint if exists purchase_orders_erp_tax_rate_check/,'tax constraints can be safely reapplied');
+assert.match(migration,/position\('-- operational-workflows-v1' in definition\)=0/,'server RPC source patch is idempotent after installation');
+assert.match(migration,/jsonb_typeof\(p_payload->'supplierIds'\) is distinct from 'array' then raise exception/,'malformed supplier assignments fail safely before array expansion');
+const routeFunction=await readFile('supabase/functions/delivery-estimate/index.ts','utf8');
+assert.match(routeFunction,/travelMode:\s*'DRIVE'/,'delivery eligibility uses driving routes');
+assert.match(routeFunction,/oneWayMinutes > 20/,'the server rejects routes over twenty minutes');
+assert.match(routeFunction,/erp_delivery_route_quotes/,'the server persists the verified quote for checkout validation');
+assert.doesNotMatch(routeFunction,/SUPABASE_SERVICE_ROLE_KEY\s*\+\s*['"]https?:/,'the service credential is not embedded into a frontend URL or client source');
+const purchasingUI=await readFile('src/SharedPurchasingScreens.tsx','utf8');
+assert.match(purchasingUI,/Search item by name or SKU/,'PO creation begins with a searchable item selector');
+assert.match(purchasingUI,/initialLocation&&d\.locations\.some/,'Inventory can prefill the PO receiving location');
+assert.match(purchasingUI,/item\.supplier_ids/,'item-first purchasing uses the item supplier associations');
+
+console.log('PASS: pack conversion, cumulative partial-receipt tax, searchable item-first POs, returns search, and server-bound delivery validation.');
