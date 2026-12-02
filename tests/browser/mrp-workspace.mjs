@@ -15,6 +15,13 @@ try {
  await page.goto('http://127.0.0.1:4178/');
  await page.getByRole('heading',{name:'Four-week material plan'}).waitFor();
  assert.equal(await page.locator('.mrpw-table tbody tr').count()>5,true);
+ await page.getByRole('heading',{name:'Parent items & all components',exact:true}).waitFor();
+ const parentRecipe=page.locator('.mrpw-parent-group').filter({hasText:'Large Pepperoni Pizza'}).first();
+ assert.equal(await parentRecipe.getAttribute('open')!==null,true,'all child levels are initially expanded');
+ assert.match(await parentRecipe.innerText(),/Parent item/);assert.match(await parentRecipe.innerText(),/House-made dough ball/);assert.match(await parentRecipe.innerText(),/Bread flour/);assert.match(await parentRecipe.innerText(),/Subassembly/);
+ assert.equal(await parentRecipe.locator('input[type=checkbox]').count(),0,'reference recipes cannot create duplicate purchases');
+ await parentRecipe.locator('summary').click();assert.equal(await parentRecipe.getAttribute('open'),null);await parentRecipe.locator('summary').click();
+
  assert.equal(await page.locator('.mrpw-banner-symbol').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(9, 46, 83)','matches app navy');
  await page.screenshot({path:output+'/requirements-desktop.png',fullPage:true});
  await page.getByRole('button',{name:'Daily',exact:true}).click();await page.getByRole('button',{name:'Next week',exact:true}).click();assert.match(await page.locator('.mrpw-period-controls').innerText(),/Week 2/);assert.equal(await page.locator('.mrpw-table thead th').count(),13);await page.getByRole('button',{name:'Weekly',exact:true}).click();

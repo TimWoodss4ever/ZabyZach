@@ -3,11 +3,11 @@
   "files": {
     "src/BrowserStorageNotice.tsx": "2d589ec4cb227c1c3142a0044c7432f7611ac6a5d01939832a6907b890f75fc8",
     "src/CameraScanner.tsx": "a14f5cc7a5befde359c16dfaad1cdfa907bf0793db857f82305475ce21cc3b18",
-    "src/InventoryAvailability.tsx": "7e38e155b1fcbe2d88809364b07bd464dfd5c087f6cd0ef6d856ecd63b1935d6",
+    "src/InventoryAvailability.tsx": "abd334edcee9bc36d912e6f6b762ceb2fb9cf159e146d0e6ac6bf2bf19b61399",
     "src/InventoryDialog.tsx": "01bcf908c4c412bf4ab8a824917373c6704e32e1376783842449c0b14692cdcf",
     "src/InventoryWorkspaceData.ts": "ebc5a1bb3a5770fb54d4f37db41d5f041c8dce2d654b0cdf6d75e44ac43d2c3c",
-    "src/MrpWorkspace.tsx": "8e30724294c0b26dfaf2410b78c82c7215a00d4d02de83cbee0267f92cc3ca2f",
-    "src/PizzaGuide.tsx": "5131126f70e33c33a09c0aa2d5fb57ed9d41be8e7da83be63ea0af649e2933a3",
+    "src/MrpWorkspace.tsx": "a8128bf3aec04b04f9f5b7f2587093a0ea082c60f4ac8e09e55b13927af17611",
+    "src/PizzaGuide.tsx": "b4ae1eee70bf0c55e80271f3a4c75b591153d89d8ec5c90df7808e82b91ec369",
     "src/PurchasingScreens.tsx": "4a96362b48d094f7068da0aba8aad45942e1c09cc096b84ca83195233e8f23ab",
     "src/SharedDashboard.tsx": "e9161be633e5d04b59476b4477559035d27f6cb3f830f8babf36c2bdf8ba222e",
     "src/SharedPlanningData.ts": "045e4dd5f5728bf8e063a168a49fbe28a88b8d2c814d9ab8f68286f853b8a62a",
@@ -34,16 +34,16 @@
     "src/browserStorage.ts": "b0f4366c1e23264357a90c5f4efc1ab392e498f5a875740b654c4d81cbdf75e3",
     "src/domain.ts": "d9d3aeb6ee43ba85e8f8fcfe376bd58b7e274811d3801d1f01df4b74440a233e",
     "src/helpContent.ts": "2ed138adafa8b66be52c8bd140246b44e2d1d7ee845c2c82a67f77906c5a1cb4",
-    "src/inventoryManagement.ts": "b91a52d5abe68af3ff4bdb7863c0a832bd1fec92e4e4db3ba8951e4b6d0e35b2",
+    "src/inventoryManagement.ts": "a6caa8d5e3be871bdc023e7ac2da7077812a84333d70ab35e60665ee8e160e7d",
     "src/inventoryWorkspaceLogic.ts": "e78f6f39c7827ce7dfd1319c0c00194ebfbabac426d909263a65c9e12a5efb1b",
-    "src/main.tsx": "f8dda9689cbadcf831084647ccb3a9ed250474ed64f3e22d3e5b986d4d7eff8b",
-    "src/mrp.css": "e06d0fb758392f17007da9a68d64c4208255d39e14a5816341a8bed2d47d4b62",
-    "src/mrpWorkspaceLogic.ts": "d15ffd34e5de7fece9698dda8a787e69841f532953a4785a540d756a21a573b7",
+    "src/main.tsx": "4d605e4e596936f299d6e6812136d2a6dc54d1612ae42550962beeb747adc3c8",
+    "src/mrp.css": "8c58a30abc5f2ff1bdaa44b71e410f9386189869ba6bb7f72e5ade8029888c88",
+    "src/mrpWorkspaceLogic.ts": "956458a105b72c2dd62c17a27765e1082e71609055fac932affb78e5fb50304d",
     "src/paymentFormatting.ts": "d00a885494ceaa928d394d71edf9a692a4a46543e6ebde3ebedb1d6fa6c09f4e",
     "src/pickup.ts": "7d9bd7130cb87bc0fc5e2dd9db15f0335a28a6e07535bfebcf304cebd009fdb5",
-    "src/pizzaImages.ts": "ef32e4ed8faf3c573ab1e8b36d13af86e3dfe050b2f7b258a41963e2d6bd2a24",
+    "src/pizzaImages.ts": "f8ccb5ecb66b275769851a57fc1f14d3c3b4beab52a6530ebc42b5d2b977b854",
     "src/planningRequests.ts": "7b87ac0624fd117a9283a0493b23d856fb99c000e63becd4f74e8565e7cf21d0",
-    "src/posCheckout.ts": "395be3d95451e9e5d41b6b2791ae28f395b9cce0f0a21d8cb4d2d15b281967a3",
+    "src/posCheckout.ts": "ef81a9ad925e66ef64426ec372d57b505640f46e138a859943490c38041483ea",
     "src/posCheckoutData.ts": "863cb023160c62747af06e7d3d16bd167a43028ba243ccf4b54f49dfb6deed84",
     "src/purchasing.ts": "2e7e05419b2e506722e6176a39a9e8b950f2f0c5875bfac2c66704bcf59efa7b",
     "src/reporting.css": "6f26ad905f93b4ee33373b2406ced5b9ac8029cf2c6b573a99d5970ee39a816d",
@@ -73,7 +73,7 @@
     "supabase/migrations/202611180001_sales_orders_pos.sql": "da93428bb538cf113f2fbe03254e4958da67b3aa44336a1ee76415f11aeeaa4c",
     "supabase/migrations/202611190001_mrp_confirmed_demand.sql": "0541e748c8a4c36dcffbfe74184a72c950931e499c7fcde0ac16d4230aa8462e"
   },
-  "connectedPrefix": "f68234949e1597b3512ceebeab7472fa56e4f314d405710b3b31bc971437708b",
+  "connectedPrefix": "5e599194b4f1e33a26a06928643f672c25fc5b8ae8caab3f26f284d65d805f2b",
   "mrp_hardening_review": "MRP files and production-creation prefix intentionally updated for reviewed quote/recovery, dated planning and scheduled-production changes. Current PR21 receiving, labels, name search, unrelated inventory/returns loaders and historical migrations remain protected.",
   "pos_viewport_review": "Reviewed scoped POS viewport, checkout grid and empty-state CSS changes against main 3233296; other styles and POS component preserved, browser coverage checks ancestor clipping.",
   "accepted_current_main_baseline": {
@@ -93,5 +93,6 @@
     "reason": "Main and corrected branch both fail the same guard and empty 1024x620 POS clipping assertion in supplied GitHub logs. Current-main login/storefront artwork, receipt printing, order-history styling and all teammate code are retained. Candidate adds only a compact-desktop empty-cart minimum-height override (100px to 64px). Only active stylesheet fingerprints are updated after reviewing the supplied snapshots; historical baseline entries are retained. No test/assertion/transaction changes. Native browser result documented separately."
   },
   "nov30_review": "Based on supplied e807890290a69ed260e10cc5097a7c182427dda0; retained current teammate bytes. Scoped read coordination, shared settings and CSS changes are intentional. Older current-main fingerprints were stale before this update; no preservation assertions removed.",
-  "combined_pr26_review": "Rebased only the MRP/EOQ policy, draft review/edit and duplicate protection features from PR26 onto supplied current main e807890. Latest delivery, rewards, merchandise, phone/number inputs and shared read optimizations retained. Existing assertions stay enabled."
+  "combined_pr26_review": "Rebased only the MRP/EOQ policy, draft review/edit and duplicate protection features from PR26 onto supplied current main e807890. Latest delivery, rewards, merchandise, phone/number inputs and shared read optimizations retained. Existing assertions stay enabled.",
+  "mrp_parent_components_review": "Reviewed 8070521fc304f548d27c7f220d56c092257d36db. Intentional changes are the MRP hierarchy view/helper/styles and tests; no existing operational calculation or RPC changed. Refreshed fingerprints for those edits and stale fingerprints of exact, unchanged current-main files: src/InventoryAvailability.tsx, src/MrpWorkspace.tsx, src/PizzaGuide.tsx, src/inventoryManagement.ts, src/main.tsx, src/mrp.css, src/mrpWorkspaceLogic.ts, src/pizzaImages.ts, src/posCheckout.ts. POS and inventory/production prefixes remain the unchanged main code; all preservation assertions are retained."
 }
