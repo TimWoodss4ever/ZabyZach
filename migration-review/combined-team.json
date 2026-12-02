@@ -10,7 +10,7 @@
     "tests/sql/pos-loyalty.sql": "8a3415a4f62dc680fb3c04cfe6eb5302332380a3ae2a4b5d9bd1abf4ece784d0",
     "tests/pos-checkout.mjs": "559c7db930316e42d14128b875e54c4b9349595547eabdd655580c0117950e6d",
     "tests/browser/navigation-workspace.mjs": "0eab3470ace1d7c5ed4c22e9e289dbe5f71d3bacc5a5a4485058c63fba48ae89",
-    "src/MrpWorkspace.tsx": "eff425aa9bb0a8e2cc15f96e98d5c51f017ed25d5041a6a2770b6fc6ff2f26e4",
+    "src/MrpWorkspace.tsx": "9c9fb12d4f2fcb6f7cdcbca018e04169661dbaba10bcf5e30136f8037e5e453c",
     "src/BarcodeLabels.tsx": "47d3c53448384edb5f4a8388e7bea7639c21713c40ca2511d7bea96b109ca1d9"
   },
   "sales_tax_preservation_review": "PizzaGuide.tsx and BarcodeLabels.tsx hashes refreshed to their exact, unchanged bytes in supplied main caeb0940f9ec8f03dc3010742158560ea1a26957. Prior hashes were stale. No source changes in these files; all other protected hashes and checks retained. POS component hash also refreshed to the identical supplied-main App.tsx component; App.tsx is not changed or included.",

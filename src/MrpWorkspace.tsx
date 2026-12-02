@@ -158,7 +158,7 @@ export function MrpWorkspace(props: Props) {
       </>}
     </div>
 
-    {detail && <InventoryDialog title={detail.item.name} id="mrpw-detail-title" onClose={() => setDetailSku(null)} wide>
+    {detail && <InventoryDialog key={detail.item.sku} title={detail.item.name} id="mrpw-detail-title" onClose={() => setDetailSku(null)} wide>
       <div className="mrpw-detail-meta"><span>{detail.item.sku} · {location?.name}</span><span>{detail.made ? 'Made in house' : 'Purchased'} · {detail.lead}-day lead</span></div>
       <div className="mrpw-detail-metrics"><div><span>On hand now</span><b>{qty(detail.onHand)} <small>{detail.item.base_unit}</small></b></div><div><span>Four-week to supply</span><b>{qty(totalRequirement(detail))} <small>{detail.item.base_unit}</small></b></div><div><span>Scheduled receipts</span><b>{qty(detail.onOrder)} <small>{detail.item.base_unit}</small></b></div><div className="mrpw-detail-suggestion"><span>{detail.made ? 'Suggested production' : 'Suggested purchase'}</span><b>{detail.made ? qty(suggestedUnits(detail)) + ' units' : qty(suggestedPacks(detail)) + ' × ' + detail.item.purchase_unit}</b><small>{qty(suggestedUnits(detail))} {detail.item.base_unit} in total</small></div></div>
       {detail.made&&<section className="mrpw-parent-availability" aria-label="Child components and availability">
