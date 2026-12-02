@@ -1,5 +1,5 @@
 const snapshot={
- version:1 as const,userId:'fixture-manager',today:'2026-11-17',
+ version:1 as const,userId:'fixture-manager',today:'2026-11-17',supplierTaxRate:.0725,
  suppliers:[{id:'supplier',name:'Test supplier',contact_name:null,email:null,phone:null,address:null,quoted_lead_days:2,payment_terms_days:30,erp_active:true,erp_notes:'',erp_revision:1}],
  items:[{sku:'test-item',name:'Synthetic flour',barcode:'000000000001',category:'Ingredient',base_unit:'oz',purchase_unit:'case of 100',conversion_factor:100,unit_cost:.4,shelf_life_days:null,supplier_id:'supplier',active:true,made:false}],
  locations:[{id:'store',name:'Test store'}],orders:[],lines:[],receipts:[],receiptLines:[],invoices:[],payments:[],reviews:[],inventoryReviews:[],audit:[],

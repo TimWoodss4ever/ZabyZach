@@ -41,7 +41,7 @@ async function loadInventorySnapshot():Promise<InventorySnapshot>{
  for(const line of bomRows)if(!itemSkus.has(line.parent_sku)||!itemSkus.has(line.component_sku))throw Error(`Inventory BOM references an unknown item: ${line.parent_sku} → ${line.component_sku}.`);
  const catalog:Item[]=itemRows.map(row=>{
   if(!isInventoryCategory(row.category))throw Error(`Unsupported inventory category "${row.category}" for SKU ${row.sku}.`);
-  if(row.base_unit!=='oz'&&row.base_unit!=='each')throw Error(`Unsupported inventory unit "${row.base_unit}" for SKU ${row.sku}.`);
+  if(row.base_unit!=='oz'&&row.base_unit!=='fl oz'&&row.base_unit!=='each')throw Error(`Unsupported inventory unit "${row.base_unit}" for SKU ${row.sku}.`);
   return{sku:row.sku,name:row.name,category:row.category,barcode:row.barcode,unit:row.base_unit,pack:row.purchase_unit,factor:row.conversion_factor,cost:row.unit_cost,price:row.selling_price,shelf:row.shelf_life_days,supplier:'',lead:row.lead_days,recipe:recipes[row.sku],makeToStock:row.category==='Ingredient'&&!!recipes[row.sku]};
  });
  const locationNames=new Map<string,string>(locationRows.map(location=>[location.id,location.name] as const));
@@ -67,8 +67,8 @@ async function loadInventorySnapshot():Promise<InventorySnapshot>{
  }
  return{items:catalog,locations:locationRows,stockBySku,usageBySku,transactionCount};
 }
-export function ConnectedInventoryPage({search,flash,safetyDays,onOpenLabels,userId,canManage=false,onSearchChange}:{userId:string;search:string;flash:(s:string)=>void;safetyDays:number;onOpenLabels:()=>void;canManage?:boolean;onSearchChange:(value:string)=>void}){
- return <InventoryWorkspace userId={userId} search={search} onSearchChange={onSearchChange} safetyDays={safetyDays} onOpenLabels={onOpenLabels} canManage={canManage} renderMovement={selection=><ConnectedMovements userId={userId} flash={flash} initial={selection}/>}/>;
+export function ConnectedInventoryPage({search,flash,safetyDays,onOpenLabels,onPurchase,userId,canManage=false,onSearchChange}:{userId:string;search:string;flash:(s:string)=>void;safetyDays:number;onOpenLabels:()=>void;onPurchase?:(sku:string,locationId:string)=>void;canManage?:boolean;onSearchChange:(value:string)=>void}){
+ return <InventoryWorkspace userId={userId} search={search} onSearchChange={onSearchChange} safetyDays={safetyDays} onOpenLabels={onOpenLabels} onPurchase={onPurchase} canManage={canManage} renderMovement={selection=><ConnectedMovements userId={userId} flash={flash} initial={selection}/>}/>;
 }
 
 type MovementItemRow={sku:string;name:string;category:string;barcode:string;base_unit:string;purchase_unit:string;conversion_factor:number;unit_cost:number;selling_price:number;shelf_life_days:number|null;lead_days:number};
@@ -100,7 +100,7 @@ async function loadMovementSnapshot(userId:string):Promise<MovementSnapshot>{
  for(const line of bomRows)if(!itemSkus.has(line.parent_sku)||!itemSkus.has(line.component_sku))throw Error(`Item bill of materials references an unknown SKU: ${line.parent_sku} → ${line.component_sku}.`);
  const catalog:Item[]=itemRows.map(row=>{
   if(!isInventoryCategory(row.category))throw Error(`Unsupported inventory category "${row.category}" for SKU ${row.sku}.`);
-  if(row.base_unit!=='oz'&&row.base_unit!=='each')throw Error(`Unsupported inventory unit "${row.base_unit}" for SKU ${row.sku}.`);
+  if(row.base_unit!=='oz'&&row.base_unit!=='fl oz'&&row.base_unit!=='each')throw Error(`Unsupported inventory unit "${row.base_unit}" for SKU ${row.sku}.`);
   return{sku:row.sku,name:row.name,category:row.category,barcode:row.barcode,unit:row.base_unit,pack:row.purchase_unit,factor:row.conversion_factor,cost:row.unit_cost,price:row.selling_price,shelf:row.shelf_life_days,supplier:'',lead:row.lead_days,recipe:recipes[row.sku],makeToStock:row.category==='Ingredient'&&!!recipes[row.sku]};
  });
  if(!catalog.length)throw Error('No inventory items are available.');

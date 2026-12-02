@@ -9,6 +9,7 @@ export type DeliveryAddress = {
   postalCode: string;
 };
 export type DeliveryQuote = {
+  routeQuoteId: string;
   oneWayMinutes: number;
   oneWayMin: number;
   oneWayMax: number;
@@ -80,6 +81,7 @@ export function formatDeliveryAddress(value: DeliveryAddress) {
 }
 
 export function buildDeliveryQuote(input: {
+  routeQuoteId: string;
   oneWayMin: number;
   oneWayMax: number;
   distanceMiles: number;
@@ -111,6 +113,7 @@ export function buildDeliveryQuote(input: {
   const prepMax = prepMin + 5;
 
   return {
+    routeQuoteId: input.routeQuoteId,
     oneWayMinutes,
     oneWayMin,
     oneWayMax,

@@ -4,7 +4,7 @@
   "files": {
     "src/posCheckout.ts": "ef81a9ad925e66ef64426ec372d57b505640f46e138a859943490c38041483ea",
     "src/posCheckoutData.ts": "863cb023160c62747af06e7d3d16bd167a43028ba243ccf4b54f49dfb6deed84",
-    "src/style.css": "3afd6e924f3f7db9c6809d861ea479e2cec17cba6c7371bdc39e79b6e7d852f8",
+    "src/style.css": "64993f8f9bc88caa4922494a7646f474084fabefd084509cb84c2b24ce29c174",
     "src/PizzaGuide.tsx": "b4ae1eee70bf0c55e80271f3a4c75b591153d89d8ec5c90df7808e82b91ec369",
     "supabase/migrations/202611170003_pos_loyalty.sql": "6e569e2e26fb27a5ab15b4f6167e638928591a7e68df3a390704144c90cbbc82",
     "tests/sql/pos-loyalty.sql": "8a3415a4f62dc680fb3c04cfe6eb5302332380a3ae2a4b5d9bd1abf4ece784d0",

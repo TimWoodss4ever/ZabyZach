@@ -1,4 +1,4 @@
-export type InventoryItem={sku:string;name:string;barcode:string;category:string;unit:'oz'|'each';active:boolean;made:boolean;supplier:string|null;supplierActive:boolean;leadDays:number|null};
+export type InventoryItem={sku:string;name:string;barcode:string;category:string;unit:'oz'|'fl oz'|'each';active:boolean;made:boolean;supplier:string|null;supplierActive:boolean;leadDays:number|null};
 export type InventoryLocation={id:string;name:string};
 export type IncomingStock={lineId:string;poId:string;poNo:string;sku:string;locationId:string;quantity:number;expectedOn:string};
 export type InventoryBackorder={id:string;reference:string;item_sku:string;location_id:string;quantity_requested:number;quantity_fulfilled:number;status:'Open'|'Fulfilled'|'Cancelled';notes:string;cancellation_reason:string|null;created_at:string;updated_at:string;created_by:string};
@@ -15,13 +15,13 @@ export function validateInventorySnapshot(value:unknown):InventorySnapshot{
  const unique=(xs:string[])=>xs.every(x=>typeof x==='string'&&!!x)&&new Set(xs).size===xs.length;
  if(!unique(d.items.map(i=>i.sku))||!unique(d.locations.map(l=>l.id))||!unique(d.incoming.map(i=>i.lineId))||!unique(d.backorders.map(b=>b.id)))throw Error('Inventory service returned duplicate or missing identifiers.');
  const items=new Set(d.items.map(i=>i.sku)),locations=new Set(d.locations.map(l=>l.id));
- if(d.items.some(i=>!i.name||typeof i.barcode!=='string'||!['oz','each'].includes(i.unit)||typeof i.active!=='boolean'||typeof i.made!=='boolean'||typeof i.supplierActive!=='boolean'||!(i.supplier===null||typeof i.supplier==='string')||!(i.leadDays===null||(finite(i.leadDays)&&Number.isInteger(i.leadDays)&&i.leadDays>=0)))||d.locations.some(l=>!l.name))throw Error('Inventory catalog has invalid units or supplier lead times.');
+ if(d.items.some(i=>!i.name||typeof i.barcode!=='string'||!['oz','fl oz','each'].includes(i.unit)||typeof i.active!=='boolean'||typeof i.made!=='boolean'||typeof i.supplierActive!=='boolean'||!(i.supplier===null||typeof i.supplier==='string')||!(i.leadDays===null||(finite(i.leadDays)&&Number.isInteger(i.leadDays)&&i.leadDays>=0)))||d.locations.some(l=>!l.name))throw Error('Inventory catalog has invalid units or supplier lead times.');
  if(!unique(d.stock.map(s=>s.item_sku+'@'+s.location_id))||d.stock.some(s=>!items.has(s.item_sku)||!locations.has(s.location_id)||!finite(s.on_hand)))throw Error('Inventory stock response is invalid.');
  if(d.incoming.some(i=>!items.has(i.sku)||!locations.has(i.locationId)||!finite(i.quantity)||i.quantity<=0||!validInventoryDate(i.expectedOn)||!i.poNo||!i.poId))throw Error('Incoming inventory response is invalid.');
  if(d.backorders.some(b=>!items.has(b.item_sku)||!locations.has(b.location_id)||!b.reference||!['Open','Fulfilled','Cancelled'].includes(b.status)||!finite(b.quantity_requested)||b.quantity_requested<=0||!finite(b.quantity_fulfilled)||b.quantity_fulfilled<0||b.quantity_fulfilled>b.quantity_requested||(b.status==='Fulfilled'&&b.quantity_fulfilled!==b.quantity_requested)||!Number.isFinite(Date.parse(b.created_at))||typeof b.notes!=='string'))throw Error('Backorder response is invalid.');
  return d;
 }
-export function validateInventoryQuantity(quantity:number,unit:'oz'|'each',allowZero=false){if(!finite(quantity)||quantity<(allowZero?0:.000001)||quantity>1e9||(unit==='each'&&!Number.isInteger(quantity)))throw Error(unit==='each'?'Enter a valid whole quantity.':'Enter a valid quantity in ounces.');return quantity;}
+export function validateInventoryQuantity(quantity:number,unit:'oz'|'fl oz'|'each',allowZero=false){if(!finite(quantity)||quantity<(allowZero?0:.000001)||quantity>1e9||(unit==='each'&&!Number.isInteger(quantity)))throw Error(unit==='each'?'Enter a valid whole quantity.':'Enter a valid base-unit quantity.');return quantity;}
 export const inventoryOnHand=(d:InventorySnapshot,sku:string,locationId:string)=>d.stock.find(s=>s.item_sku===sku&&s.location_id===locationId)?.on_hand??0;
 export const remainingBackorder=(b:InventoryBackorder)=>Math.max(0,b.quantity_requested-b.quantity_fulfilled);
 export const backorderQueue=(d:InventorySnapshot,sku:string,locationId:string)=>d.backorders.filter(b=>b.status==='Open'&&b.item_sku===sku&&b.location_id===locationId).sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||(a.id<b.id?-1:a.id>b.id?1:0));
