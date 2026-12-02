@@ -17,10 +17,18 @@ const all=tree=>{if(!tree||typeof tree!=='object')return[];if(Array.isArray(tree
 const byLabel=(tree,label)=>all(tree).find(e=>e.props?.['aria-label']===label);
 const flush=()=>{for(const {index,update}of queue){const before=state[index];if(typeof update==='function'){const first=update(before);const second=update(before);assert.deepEqual(first,second,'state updates must be pure when React replays them');state[index]=second;}else state[index]=update;}queue=[];};
 const change=(element,checked)=>{const input={checked};element.props.onChange({target:input,currentTarget:input});input.checked=!checked;flush();};
-let tree=render();const header='Select all eligible visible purchase suggestions',sauce='Select Pizza sauce for PO draft';
+let tree=render();const header='Select all visible MRP items',sauce='Select Pizza sauce for review';
 assert.equal(byLabel(tree,header).props.disabled,false);change(byLabel(tree,header),true);tree=render();assert.equal(byLabel(tree,header).props.checked,true,'select-all must use the checked value from the click, before the DOM is restored');assert.equal(byLabel(tree,sauce).props.checked,true);
 change(byLabel(tree,sauce),false);tree=render();assert.equal(byLabel(tree,sauce).props.checked,false);assert.equal(byLabel(tree,header).props.checked,false);
 change(byLabel(tree,sauce),true);tree=render();assert.equal(byLabel(tree,sauce).props.checked,true);
 change(byLabel(tree,header),false);tree=render();assert.equal(byLabel(tree,sauce).props.checked,false);
-assert.equal(byLabel(tree,'Select Large Pepperoni Pizza for PO draft'),undefined,'made parent has no purchase checkbox');assert.ok(all(tree).some(e=>e.props?.className==='mrpw-selection-reason'&&e.props.children==='Make in house'));
-console.log('PASS: select-all, individual check/uncheck, deferred React updates and replay, deselect-all, and ineligible purchase guards.');
+assert.ok(byLabel(tree,'Select Large Pepperoni Pizza for review'),'made parents can be selected for review');change(byLabel(tree,'Select Large Pepperoni Pizza for review'),true);tree=render();assert.equal(byLabel(tree,'Select Large Pepperoni Pizza for review').props.checked,true);assert.ok(all(tree).some(e=>e.props?.className==='mrpw-selection-reason'&&e.props.children==='Make in house'));
+// A mixed review must pass only actual purchased shortages to the save callback.
+let saved=[];props.onCreateDrafts=async(rows)=>{saved=rows;return true;};
+state[4]=logic.componentRequirementRows(data,props.plan.rows,'provo').map(logic.rowKey);state[7]=true;tree=render();
+const text=e=>typeof e==='string'||typeof e==='number'?String(e):Array.isArray(e)?e.map(text).join(''):e&&typeof e==='object'?text(e.props?.children):'';
+const save=all(tree).find(e=>e.type==='button'&&/^Create \d+ supplier drafts?$/.test(text(e)));
+assert.ok(save);save.props.onClick();await Promise.resolve();assert.ok(saved.length>0);assert.ok(saved.every(row=>!logic.purchaseBlocker(data,row)),'only eligible purchased shortages may reach PO creation');assert.ok(saved.every(row=>!row.made),'selecting parents never purchases them');
+props.locked=true;state[7]=false;state[11]=true;tree=render();assert.ok(all(tree).filter(e=>e.type==='input'&&e.props.type==='checkbox').every(e=>!e.props.disabled),'stale data cannot disable read-only selection');
+assert.equal(all(tree).find(e=>e.type==='button'&&/^Review \d+ eligible purchase items?$/.test(text(e))).props.disabled,true,'stale data still blocks purchase actions');
+console.log('PASS: all-row review selection, deferred React updates and replay, covered/made selection, mixed review purchases only eligible shortages, and stale write guards.');

@@ -266,3 +266,99 @@
 .mrpw-table th:nth-child(2), .mrpw-table td:nth-child(2) { left: 76px; }
 .mrpw-selection-reason { display: block; font-size: 10px; line-height: 1.45; color: #5c7186; white-space: normal; overflow-wrap: anywhere; }
 .mrpw-production-link { display: flex; align-items: center; gap: 5px; margin-top: 8px; padding: 5px 0; border: 0; background: transparent; color: #1d67a6; font-size: 11px; text-align: left; }
+
+/* Review selection is available for every item; purchasing remains eligibility-gated. */
+.mrpw-table .mrpw-check { width: 38px; min-width: 38px; max-width: 38px; padding: 12px 8px; }
+.mrpw-table th:nth-child(2), .mrpw-table td:nth-child(2) { left: 38px; }
+.mrpw-selection-review { display: grid; gap: 10px; }
+.mrpw-selection-review-item { border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
+.mrpw-selection-review-item h3 { margin: 0 0 6px; font-size: 14px; }
+.mrpw-selection-review-item p { font-size: 12px; color: #5c7186; line-height: 1.5; margin: 5px 0; }
+.mrpw-selection-review-item > div:last-child { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* Unified four-week planning workspace. */
+.mrpw { font-size: 16px; }
+.mrpw-banner { display: grid; grid-template-columns: auto minmax(200px,1fr) minmax(160px,210px) auto auto; gap: 16px; padding: 20px; margin-bottom: 16px; }
+.mrpw-banner h2 { font-size: 24px; }
+.mrpw-banner p { font-size: 14px; line-height: 1.5; }
+.mrpw-banner .mrpw-location { display: grid; gap: 6px; font-size: 12px; }
+.mrpw-banner .mrpw-location select { width: 100%; font-size: 14px; padding: 10px; }
+.mrpw-banner-period { font-size: 14px; }
+.mrpw-banner-period small { font-size: 12px; }
+.mrpw-tabs > button { font-size: 14px; padding: 15px 2px; }
+.mrpw-sync { font-size: 12px; padding: 10px 0 16px; }
+.mrpw-workflow-links { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-bottom: 16px; }
+.mrpw-workflow-links button { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 16px; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 10px; color: var(--navy); }
+.mrpw-workflow-links b { display: block; font-size: 14px; }
+.mrpw-workflow-links small { display: block; font-size: 12px; color: #5c7186; line-height: 1.5; margin-top: 4px; }
+.mrpw-workflow-links svg { flex: none; }
+.mrpw-metrics { gap: 12px; margin-bottom: 16px; }
+.mrpw-metric { padding: 14px 16px; }
+.mrpw-metric > div > span { font-size: 14px; }
+.mrpw-metric > small { font-size: 12px; }
+.mrpw-panel-head { align-items: flex-end; padding: 18px 20px; }
+.mrpw-panel-head h2 { font-size: 18px; }
+.mrpw-panel-head p { font-size: 14px; color: #5c7186; }
+.mrpw-search input { width: 230px; font-size: 14px; }
+.mrpw-filter-label, .mrpw-filter-label select { font-size: 14px; }
+.mrpw-period-controls { padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.mrpw-period-controls .mrpw-period-legend { flex: 1; font-size: 12px; color: #5c7186; line-height: 1.5; }
+.mrpw-selection-bar { padding: 12px 20px; }
+.mrpw-selection-bar b { font-size: 14px; }
+.mrpw-selection-bar small { font-size: 12px; line-height: 1.5; }
+.mrpw-selection-bar .button { font-size: 14px; min-height: 40px; }
+.mrpw-table-scroll { overflow: auto; isolation: isolate; max-height: min(62dvh,720px); overscroll-behavior: contain; }
+.mrpw-table { min-width: 1230px; font-size: 14px; }
+.mrpw-table th { position: sticky; top: 0; z-index: 3; padding: 13px 12px; font-size: 12px; letter-spacing: .3px; }
+.mrpw-table th small { font-size: 12px; }
+.mrpw-table thead .mrpw-check, .mrpw-table th:nth-child(2) { z-index: 5; }
+.mrpw-table td { padding: 13px 12px; }
+.mrpw-item b { font-size: 14px; }
+.mrpw-item small, .mrpw-item-role { font-size: 12px; }
+.mrpw-item-icon { width: 30px; height: 30px; }
+.mrpw-cell-note, .mrpw-selection-reason { font-size: 12px; }
+.mrpw-week-cell { position: relative; min-width: 100px; }
+.mrpw-week-cell > b, .mrpw-lead-cell > b { font-size: 16px; }
+.mrpw-week-cell > small { font-size: 12px; margin-top: 4px; white-space: normal; min-width: 90px; }
+.mrpw-status { font-size: 12px; white-space: normal; }
+.mrpw-action-date { font-size: 14px; }
+.mrpw-next-quantity { margin-top: 8px; min-width: 155px; }
+.mrpw-next-quantity > b { display: block; font-size: 14px; color: var(--navy); }
+.mrpw-next-quantity > small { display: block; font-size: 12px; margin-top: 4px; color: #5c7186; }
+.mrpw-next-quantity .table-action { margin-top: 5px; font-size: 12px; }
+.mrpw-production-link { font-size: 14px; }
+.mrpw-table-foot { font-size: 12px; line-height: 1.6; padding: 14px 20px; }
+.mrpw-detail-meta, .mrpw-detail-note, .mrpw-pack-note, .mrpw-source-details, .mrpw-context p { font-size: 14px; line-height: 1.6; }
+.mrpw-calculation { font-size: 14px; }
+.mrpw-calculation th { font-size: 12px; }
+.mrpw-help { font-size: 14px; }
+.mrpw-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (max-width: 1200px) {
+ .mrpw-banner { grid-template-columns: auto minmax(0,1fr) auto; }
+ .mrpw-banner .mrpw-location { grid-column: 2; grid-row: 2; }
+ .mrpw-banner-period { grid-column: 3; grid-row: 2; }
+ .mrpw-banner > .button { grid-column: 3; grid-row: 1; }
+}
+@media (max-width: 780px) {
+ .mrpw-banner { grid-template-columns: auto minmax(0,1fr); padding: 16px; }
+ .mrpw-banner-copy { min-width: 0; }
+ .mrpw-banner h2 { font-size: 21px; }
+ .mrpw-banner .mrpw-location { grid-column: 1 / -1; grid-row: 2; }
+ .mrpw-banner-period { grid-column: 1 / -1; grid-row: 3; white-space: normal; }
+ .mrpw-banner > .button { grid-column: 1 / -1; grid-row: 4; }
+ .mrpw-workflow-links { grid-template-columns: 1fr; gap: 8px; }
+ .mrpw-workflow-links button { padding: 12px; }
+ .mrpw-workflow-links small { margin-top: 2px; }
+ .mrpw-panel-head, .mrpw-selection-bar, .mrpw-period-controls { padding: 12px; }
+ .mrpw-search input { width: 100%; }
+ .mrpw-metric > div > span { font-size: 14px; }
+ .mrpw-metric > small { font-size: 12px; }
+ .mrpw-period-controls .mrpw-period-legend { flex-basis: 100%; }
+ .mrpw-selection-bar > div:last-child { justify-content: flex-start; }
+ .mrpw-table-scroll { max-height: 58dvh; }
+ .mrpw-item { min-width: 145px; max-width: 165px; }
+ .mrpw-item-icon { display: none; }
+}
+
+.mrpw-week-cell > small, .mrpw-status, .mrpw-selection-reason { font-size: 14px; }
+@media(max-width:780px){.mrpw-workflow-links small{display:none}.mrpw-workflow-links button{min-height:44px}.mrpw-workflow-links{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
