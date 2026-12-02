@@ -2,13 +2,13 @@
 \ir ../../supabase/migrations/202611300002_shared_read_performance.sql
 \ir ../../supabase/migrations/202611300002_shared_read_performance.sql
 begin;
-do $$declare manager uuid;cashier uuid;customer uuid;second_customer uuid:=gen_random_uuid();a jsonb;b jsonb;ts timestamptz;rejected boolean;loc text;begin
+do $$declare manager uuid;cashier uuid;customer uuid;second_customer uuid:=gen_random_uuid();a jsonb;b jsonb;ts timestamptz;rejected boolean;loc text;business_day date:=(now() at time zone 'America/Denver')::date;begin
  select user_id into manager from public.profiles where role='Manager' limit 1;
  select user_id into cashier from public.profiles where role='Cashier' limit 1;
  select user_id into customer from public.profiles where role='Customer' limit 1;
  perform public.ci_assert(manager is not null and customer is not null,'missing test roles');
  perform set_config('request.jwt.claim.sub',manager::text,true);
- a:=public.erp_reporting_current(current_date-6,current_date);b:=public.erp_reporting_history_fast(current_date-6,current_date,null);perform public.ci_assert(a=b,'report cache altered financial results');
+ a:=public.erp_reporting_current(business_day-6,business_day);b:=public.erp_reporting_history_fast(business_day-6,business_day,null);perform public.ci_assert(a=b,'report cache altered financial results');
  a:=public.erp_planning_snapshot();b:=public.erp_read_planning_core();perform public.ci_assert(a=b,'planning cache altered data');
  a:=public.erp_inventory_snapshot();b:=public.erp_read_inventory_core();perform public.ci_assert(a=b,'inventory cache altered data');
  a:=public.erp_purchasing_snapshot_current();b:=public.erp_purchasing_snapshot_with_history();perform public.ci_assert(a-'serverRevision'=b,'purchasing cache altered data');
