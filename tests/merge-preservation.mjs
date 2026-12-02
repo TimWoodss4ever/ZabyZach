@@ -13,7 +13,8 @@ for(const [name,text]of Object.entries(chunks)){
 assert.ok(app.includes('const ReturnsPageView=memo(SupabaseReturnsPage);'));
 assert.ok(app.includes("postPosSale({location,lines,discount,phone:rewardsPhone,name:orderName,redeem:redeemReward,paymentMethod,...(paymentMethod==='Card (simulated)'?{cardBrand:cardSummary(cardNumber).brand,cardLast4:cardSummary(cardNumber).last4}:{})})"));
 assert.ok((await readFile('supabase/migrations/202611170003_pos_loyalty.sql','utf8')).includes('public.record_sale(p_location,p_lines,v_percent,v_id)'));
-for(const rpc of ['process_return','process_exchange'])assert.ok(app.includes("supabase.rpc('"+rpc+"'"),'New team RPC missing: '+rpc);
+// Current main routes both actions through the persisted multi-item gateway.
+for(const rpc of ['process_return_exchange_items'])assert.ok(app.includes("supabase.rpc('"+rpc+"'"),'New team RPC missing: '+rpc);
 for(const rpc of ['issue_production_order','complete_production_order'])assert.ok(connected.includes("supabase.rpc('"+rpc+"'"),'Existing RPC connection missing: '+rpc);
 assert.ok(connected.includes("'erp_create_scheduled_production'"),'Scheduled production must use the durable atomic gateway');
 assert.ok((await readFile('src/InventoryAvailability.tsx','utf8')).includes("supabase.rpc('erp_inventory_write'"),'Inventory writes must use the idempotent staff gateway');

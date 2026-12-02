@@ -63,7 +63,7 @@ jobs:
           for migration in supabase/migrations/*.sql; do
             # These current-main additions depend on the numbered orders,
             # availability and lifecycle migrations installed by the suites below.
-            case "$(basename "$migration")" in 20261130*.sql) continue ;; esac
+            case "$(basename "$migration")" in 20261130*.sql|202612*.sql) continue ;; esac
             case "$(basename "$migration")" in 202611200002_sales_order_impact_history.sql|202611240001_sale_impact_history.sql|202611300001_merchandise_catalog.sql|202611300002_shared_read_performance.sql|202611300003_demo_lead_times.sql|202611300004_mrp_eoq_review.sql) continue ;; esac
             # Apply online-order migrations after their supporting availability and lifecycle suites.
             if [ "$(basename "$migration")" = 202611210002_customer_rewards.sql ] || [ "$(basename "$migration")" = 202611220001_delivery_orders.sql ] || [ "$(basename "$migration")" = 202611220002_pizza_substitutions.sql ] || [ "$(basename "$migration")" = 202611220003_pizza_topping_omissions.sql ] || [ "$(basename "$migration")" = 202611230001_order_card_details.sql ]; then continue; fi
@@ -149,7 +149,7 @@ jobs:
           # Keep these independent, already-reviewed migrations in version order.
           # POS customization was renamed from duplicate version 202611300001;
           # its SQL bytes are unchanged.
-          for migration in supabase/migrations/20261130*.sql; do
+          for migration in supabase/migrations/20261130*.sql supabase/migrations/202612*.sql; do
             psql -v ON_ERROR_STOP=1 -f "$migration"
           done
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/202611240001_sale_impact_history.sql
