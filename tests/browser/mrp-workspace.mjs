@@ -89,6 +89,7 @@ try {
  for(const width of [1440,960,768,390,360]){
   await page.setViewportSize({width,height:1000});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'no page overflow at '+width);
+  assert.equal(await reviewDrafts.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;}),true,'review button fits at '+width);
   await page.screenshot({path:output+'/requirements-'+width+'.png',fullPage:true});
  }
  await page.locator('.mrpw-item').filter({hasText:'Shredded mozzarella'}).click();
