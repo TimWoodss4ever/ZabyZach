@@ -6,7 +6,7 @@
     "src/InventoryAvailability.tsx": "abd334edcee9bc36d912e6f6b762ceb2fb9cf159e146d0e6ac6bf2bf19b61399",
     "src/InventoryDialog.tsx": "01bcf908c4c412bf4ab8a824917373c6704e32e1376783842449c0b14692cdcf",
     "src/InventoryWorkspaceData.ts": "ebc5a1bb3a5770fb54d4f37db41d5f041c8dce2d654b0cdf6d75e44ac43d2c3c",
-    "src/MrpWorkspace.tsx": "d4dcfb4969a56eb3774be31eec9597d67fa5843a64dfb55235dad4958ca67225",
+    "src/MrpWorkspace.tsx": "f115f67d879f7a88f709a0fb789236ce1e48ec8738cda0b298d2dd64f0fc85b1",
     "src/PizzaGuide.tsx": "b4ae1eee70bf0c55e80271f3a4c75b591153d89d8ec5c90df7808e82b91ec369",
     "src/PurchasingScreens.tsx": "4a96362b48d094f7068da0aba8aad45942e1c09cc096b84ca83195233e8f23ab",
     "src/SharedDashboard.tsx": "e9161be633e5d04b59476b4477559035d27f6cb3f830f8babf36c2bdf8ba222e",
@@ -37,7 +37,7 @@
     "src/inventoryManagement.ts": "a6caa8d5e3be871bdc023e7ac2da7077812a84333d70ab35e60665ee8e160e7d",
     "src/inventoryWorkspaceLogic.ts": "e78f6f39c7827ce7dfd1319c0c00194ebfbabac426d909263a65c9e12a5efb1b",
     "src/main.tsx": "4d605e4e596936f299d6e6812136d2a6dc54d1612ae42550962beeb747adc3c8",
-    "src/mrp.css": "242797724a33a270b8f94f8052f51b27966da4e65600f23a3627601912817296",
+    "src/mrp.css": "b659b0f83cff501a5e91fb1b33c341fd2f2721ecc4e9bdc44a788d46168aa9ed",
     "src/mrpWorkspaceLogic.ts": "d751741be66f68d76ce1d21ac28c6f804fda1000f559af0ce38ea15265911cdb",
     "src/paymentFormatting.ts": "d00a885494ceaa928d394d71edf9a692a4a46543e6ebde3ebedb1d6fa6c09f4e",
     "src/pickup.ts": "7d9bd7130cb87bc0fc5e2dd9db15f0335a28a6e07535bfebcf304cebd009fdb5",
@@ -97,5 +97,6 @@
   "mrp_parent_components_review": "Reviewed 8070521fc304f548d27c7f220d56c092257d36db. Intentional changes are the MRP hierarchy view/helper/styles and tests; no existing operational calculation or RPC changed. Refreshed fingerprints for those edits and stale fingerprints of exact, unchanged current-main files: src/InventoryAvailability.tsx, src/MrpWorkspace.tsx, src/PizzaGuide.tsx, src/inventoryManagement.ts, src/main.tsx, src/mrp.css, src/mrpWorkspaceLogic.ts, src/pizzaImages.ts, src/posCheckout.ts. POS and inventory/production prefixes remain the unchanged main code; all preservation assertions are retained.",
   "mrp_component_table_review": "Reviewed same-table parent/component display and removal of the separate PR33 hierarchy. Only those intentional display/helper/style fingerprints are updated. Core planning, purchase creation, unrelated source, SQL and prior fixes are retained.",
   "po_invoice_rebase": "PO lookup/invoice update reapplied to supplied main ed20f7d77c02d2150076755a6ab60905d45f34f0. Latest MRP view, Settings correction, Mountain Time SQL check, strict migration-version guard and workflow bytes retained.",
-  "mrp_recipe_demand_review": "Based on b61179d5d357d17f78fec572b8e0510aad511f0f. Show full dated order recipe quantities in the existing Component requirements cells alongside actual to-supply requirements and shortages. Preserve original planning rows and all purchase calculation/SQL paths. Regression covers 3 pepperoni pizzas and 12 Cherry Cokes, prepared parent and dough coverage, same-table weekly/daily visibility, and disabled covered purchases. Preserve PR35 purchasing/invoice changes."
+  "mrp_recipe_demand_review": "Based on b61179d5d357d17f78fec572b8e0510aad511f0f. Show full dated order recipe quantities in the existing Component requirements cells alongside actual to-supply requirements and shortages. Preserve original planning rows and all purchase calculation/SQL paths. Regression covers 3 pepperoni pizzas and 12 Cherry Cokes, prepared parent and dough coverage, same-table weekly/daily visibility, and disabled covered purchases. Preserve PR35 purchasing/invoice changes.",
+  "mrp_selection_review": "Based on 9c1e5537db17516ca0c647f904dad6b84f61ca3c. Capture checkbox checked values synchronously before deferred React state updates; keep selection updates pure and idempotent. Move the single PO selection/review toolbar above the table and keep it sticky, highlight selected rows, expose eligible counts and clearly style disabled inputs. Regression failed on old select-all handler and passes on fixed handler. Browser fixture now uses production StrictMode, testing select-all/uncheck, keyboard selection, review enablement and visible controls while scrolling. MRP calculations, purchase eligibility, SQL and inventory remain unchanged."
 }
