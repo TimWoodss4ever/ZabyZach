@@ -57,7 +57,7 @@ const hist=await read('src/OrderHistory.tsx');
 const paper=hist.slice(hist.indexOf('<div className="receipt-paper">'),hist.indexOf('</div>\n          <button className="button secondary full" onClick={() => window.print()}'));
 for(const needle of ['{open.label}','Placed','Location','Name','Phone','Email','Deliver to','@ {money(l.price)}','Paid with','Status','Tax','Total'])assert.ok(paper.includes(needle),'order receipt includes '+needle);
 const pos=app.slice(app.indexOf('<div className="receipt-paper"><div className="receipt-brand">Za by Zach'));
-for(const needle of ['lastSale.receiptNo','receiptTime(lastSale.createdAt)','lastSale.location','lastSale.customerName','lastSale.customerPhone','lastSale.paymentLabel','@ {usd(itm(l.sku).price)}'])assert.ok(pos.slice(0,2200).includes(needle),'POS receipt includes '+needle);
+for(const needle of ['lastSale.receiptNo','receiptTime(lastSale.createdAt)','lastSale.location','lastSale.customerName','lastSale.customerPhone','lastSale.paymentLabel','@ {usd(l.price)}','{usd(l.qty*l.price)}','l.modifiers.join'])assert.ok(pos.slice(0,2200).includes(needle),'POS receipt includes '+needle);
 assert.ok(app.includes("acceptReceipt(data,{location,lines,name:orderName,phone:rewardsPhone,paymentMethod,"),'normal POS sales pass name, phone and card to the receipt');
 assert.ok(app.includes('className="checkout-card print-receipt"')&&app.includes("onClick={()=>printReceipt('.print-receipt')}>Print receipt"),'customer confirmation prints too');
 const css=await read('src/style.css');assert.ok(css.includes('.print-receipt,.print-receipt *{visibility:visible!important}'),'print styles show the receipt');
