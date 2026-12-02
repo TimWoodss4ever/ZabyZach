@@ -6,7 +6,7 @@
     "src/InventoryAvailability.tsx": "abd334edcee9bc36d912e6f6b762ceb2fb9cf159e146d0e6ac6bf2bf19b61399",
     "src/InventoryDialog.tsx": "01bcf908c4c412bf4ab8a824917373c6704e32e1376783842449c0b14692cdcf",
     "src/InventoryWorkspaceData.ts": "ebc5a1bb3a5770fb54d4f37db41d5f041c8dce2d654b0cdf6d75e44ac43d2c3c",
-    "src/MrpWorkspace.tsx": "ea60630566410b3159e7fe8a255ec2b0fdb16601079f96b9ac3f0624ea8018dd",
+    "src/MrpWorkspace.tsx": "bd0946f1fe18bcab7311f655c963e356d4057c00891c95bc95267ff8c9992616",
     "src/PizzaGuide.tsx": "b4ae1eee70bf0c55e80271f3a4c75b591153d89d8ec5c90df7808e82b91ec369",
     "src/PurchasingScreens.tsx": "4a96362b48d094f7068da0aba8aad45942e1c09cc096b84ca83195233e8f23ab",
     "src/SharedDashboard.tsx": "f5854b143ca30f6ba483ea56dd9f4404fbe26e5932323794f3e7d75f83e0b81a",
@@ -37,7 +37,7 @@
     "src/inventoryManagement.ts": "14576f043005cec3751dc610701dcb1a881c4e943c436ec489c5f0ece256031b",
     "src/inventoryWorkspaceLogic.ts": "e78f6f39c7827ce7dfd1319c0c00194ebfbabac426d909263a65c9e12a5efb1b",
     "src/main.tsx": "4d605e4e596936f299d6e6812136d2a6dc54d1612ae42550962beeb747adc3c8",
-    "src/mrp.css": "89cb069eb285b005e6ebe8919a5ce299bc3d9c3935f539111583d5204488d940",
+    "src/mrp.css": "60d72e0aa9221699a0f416e704170deeadd71a926b85b05a1a0073dccf706a29",
     "src/mrpWorkspaceLogic.ts": "0e4cc7824a6a5c89a5af9f8810da55981e46a2f0707cd3217ce9b8ab05746998",
     "src/paymentFormatting.ts": "d00a885494ceaa928d394d71edf9a692a4a46543e6ebde3ebedb1d6fa6c09f4e",
     "src/pickup.ts": "7d9bd7130cb87bc0fc5e2dd9db15f0335a28a6e07535bfebcf304cebd009fdb5",
@@ -103,5 +103,6 @@
   "mrp_review_selection_review": "Based on 1c201234763b141506bfd0226b6008594524482d. Separate read-only row selection from purchasing: every row including made, covered, draft-blocked and stale rows can be selected for review. Review selected items lists recipe/supply/shortage and clear eligibility reasons. Only the separately filtered purchaseRows enter PO review or save; existing calculation and backend validation remain unchanged. Browser tests exercise all-row selection, mixed reviews excluding parents from purchases, and covered-only review without purchase actions. Parent item details now show the direct child recipe, per-parent and full-order recipe quantities, location stock, four-week scheduled receipts and aggregate dated coverage/shortage. Child names open dated component plans; no independent reuse or reservation of stock is assumed.",
   "mrp_layout_review": "Rework the pending MRP selection/parent-availability update around a unified location/date header, task links for confirmed orders/BOMs/issued supply, readable text, a bounded internally scrolling table with pinned headers, and a smaller selection toolbar. Main requirements rows now expose component lead time and the actual next suggested quantity, requirement date and order-by date. Standard recipe usage remains distinct from actual supply need; no aggregation of different purchase deadlines or planning/SQL changes.",
   "mrp_no_sideways_review": "Based on 15b2b107d3511f7406f1d4c9ac19979441726aa4. Remove horizontal navigation from the MRP plan: fitted table on wide screens, labelled responsive item cards below 1500px, and a persistent select-visible control outside the header. Weekly and daily periods, stock, receipts, lead times, suggestions and all-row review remain available. Detail tables stack based on dialog width. No planning, purchasing, SQL or inventory logic changes. Browser checks verify no horizontal plan overflow from 1920px through 360px and parent details fit their container.",
-  "current_main_integration_review": "Preserve current main 4962520 byte-for-byte for src/inventoryManagement.ts. Refresh stale preservation expectations only; these production files are not modified by the MRP PR."
+  "current_main_integration_review": "Preserve current main 4962520 byte-for-byte for src/inventoryManagement.ts. Refresh stale preservation expectations only; these production files are not modified by the MRP PR.",
+  "mrp40_selective_revert": "Selectively reverse PR40 production layout and its browser assertions. Restore the prior MRP table and horizontal scrolling while retaining PR39 all-row selection, recipe/child availability, lead times, suggestions and dates. Preserve current-main delivery, tax, inventory, returns and unit-conversion source plus the corrected preservation expectations from integration. No SQL or business-data changes."
 }

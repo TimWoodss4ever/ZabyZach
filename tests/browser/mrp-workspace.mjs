@@ -28,9 +28,9 @@ try {
  assert.equal(await page.locator('.mrpw-banner-symbol').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(9, 46, 83)','matches app navy');
  await page.screenshot({path:output+'/requirements-desktop.png',fullPage:true});
  await page.getByRole('button',{name:'Daily',exact:true}).click();await page.getByRole('button',{name:'Next week',exact:true}).click();assert.match(await page.locator('.mrpw-period-controls').innerText(),/Week 2/);assert.equal(await page.locator('.mrpw-table thead th').count(),14);await page.getByRole('button',{name:'Weekly',exact:true}).click();
- const planScroll=page.locator('.mrpw-table-scroll');assert.equal(await planScroll.evaluate(el=>el.scrollHeight>el.clientHeight),true,'long plans scroll inside the table');assert.match(await table.locator('thead').textContent(),/LEAD TIME/);assert.match(await table.locator('thead').textContent(),/SUGGESTED ACTION/);assert.match(await table.locator('tr[data-item-sku="1002"] .mrpw-lead-cell').innerText(),/7/);assert.match(await table.locator('tr[data-item-sku="1002"]').innerText(),/Order \d+ × #10 can/);assert.match(await table.locator('tr[data-item-sku="1002"]').innerText(),/Needed/);
+ const planScroll=page.locator('.mrpw-table-scroll');assert.equal(await planScroll.evaluate(el=>el.scrollHeight>el.clientHeight),true,'long plans scroll inside the table');assert.match(await table.locator('thead').innerText(),/LEAD TIME/);assert.match(await table.locator('thead').innerText(),/SUGGESTED ACTION/);assert.match(await table.locator('tr[data-item-sku="1002"] .mrpw-lead-cell').innerText(),/7/);assert.match(await table.locator('tr[data-item-sku="1002"]').innerText(),/Order \d+ × #10 can/);assert.match(await table.locator('tr[data-item-sku="1002"]').innerText(),/Needed/);
  const madeShortage=table.locator('tr[data-item-sku="2002"]');assert.equal(await madeShortage.getByRole('checkbox').isEnabled(),true);assert.match(await madeShortage.innerText(),/Make in house/);await madeShortage.getByRole('button',{name:'Open Production for Large Pepperoni Pizza',exact:true}).click();assert.equal(await page.evaluate(()=>window.qaLog.filter(value=>value==='production').length),1,'made shortage routes to production without creating a purchase');
- await madeShortage.locator('.mrpw-item').click();await page.getByRole('dialog').waitFor();assert.match(await page.getByRole('dialog').innerText(),/Child components & availability/);assert.equal(await page.locator('.mrpw-parent-availability tbody tr').count(),5);assert.equal(await page.locator('.mrpw-parent-availability .mrpw-detail-scroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'parent availability needs no sideways scrolling');assert.match(await page.locator('tr[data-child-sku="1002"]').innerText(),/150 oz/);await page.locator('tr[data-child-sku="1002"]').getByRole('button',{name:'Pizza sauce',exact:true}).click();await page.getByRole('dialog').getByRole('heading',{name:'Pizza sauce',exact:true}).waitFor();assert.match(await page.getByRole('dialog').innerText(),/Dated requirement calculation/);await page.keyboard.press('Escape');assert.equal(await page.getByRole('dialog').count(),0,'child drill-down receives dialog focus and Escape closes it');
+ await madeShortage.locator('.mrpw-item').click();await page.getByRole('dialog').waitFor();assert.match(await page.getByRole('dialog').innerText(),/Child components & availability/);assert.equal(await page.locator('.mrpw-parent-availability tbody tr').count(),5);assert.match(await page.locator('tr[data-child-sku="1002"]').innerText(),/150 oz/);await page.locator('tr[data-child-sku="1002"]').getByRole('button',{name:'Pizza sauce',exact:true}).click();await page.getByRole('dialog').getByRole('heading',{name:'Pizza sauce',exact:true}).waitFor();assert.match(await page.getByRole('dialog').innerText(),/Dated requirement calculation/);await page.keyboard.press('Escape');assert.equal(await page.getByRole('dialog').count(),0,'child drill-down receives dialog focus and Escape closes it');
  const selectAll=page.getByRole('checkbox',{name:'Select all visible MRP items'});
  const reviewDrafts=page.getByRole('button',{name:/Review PO drafts/});
  await selectAll.check();assert.equal(await selectAll.isChecked(),true);assert.equal(await reviewDrafts.isEnabled(),true);
@@ -43,12 +43,12 @@ try {
  await sauce.focus();await page.keyboard.press('Space');assert.equal(await sauce.isChecked(),false);assert.equal(await reviewDrafts.isEnabled(),false);await page.keyboard.press('Space');assert.equal(await sauce.isChecked(),true);assert.equal(await reviewDrafts.isEnabled(),true);
  await table.locator('tbody tr').last().scrollIntoViewIfNeeded();assert.equal(await reviewDrafts.isVisible(),true);assert.equal(await reviewDrafts.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}),true,'review remains in viewport while reading lower rows');
 
- await table.locator('tr[data-item-sku="1002"] .mrpw-item').click();
+ await page.getByRole('button',{name:'View plan for Pizza sauce',exact:true}).click();
  let dialog=page.getByRole('dialog');await dialog.waitFor();
  assert.match(await dialog.innerText(),/Dated requirement calculation/);assert.match(await dialog.innerText(),/1 #10 can = 106 oz/);assert.match(await dialog.innerText(),/Order 4182/);
  await page.screenshot({path:output+'/component-calculation.png',fullPage:true});
  await page.keyboard.press('Escape');assert.equal(await page.getByRole('dialog').count(),0);
- assert.equal(await table.locator('tr[data-item-sku="1002"] .mrpw-item').evaluate(el=>document.activeElement===el),true,'dialog restores focus');
+ assert.equal(await page.getByRole('button',{name:'View plan for Pizza sauce',exact:true}).evaluate(el=>document.activeElement===el),true,'dialog restores focus');
  await page.getByRole('button',{name:/Review PO drafts/}).click();dialog=page.getByRole('dialog');await dialog.waitFor();assert.match(await dialog.innerText(),/Review ingredient PO drafts/);
  assert.equal(await page.getByRole('radio',{name:/Cover confirmed demand/}).isChecked(),true);
  const minimumCost=await page.locator('.mrpw-review-total>b').innerText();
@@ -78,7 +78,7 @@ try {
  const quietRow=table.locator('tr[data-item-sku="'+quietParent.sku+'"]');
  assert.match(await quietRow.innerText(),/No demand/);
  assert.equal(await quietRow.getByRole('checkbox').isEnabled(),true,'quiet parent remains selectable for review');assert.match(await quietRow.innerText(),/Make in house/);assert.equal(await quietRow.getByRole('button',{name:/Open Production for/}).count(),0,'no production action for zero demand');assert.equal(await page.getByRole('checkbox',{name:'Select all visible MRP items'}).isEnabled(),true,'select-all works even when nothing is purchasable');
- await quietRow.locator('.mrpw-item').click();await page.getByRole('dialog').waitFor();await page.keyboard.press('Escape');
+ await page.getByRole('button',{name:'View plan for '+quietParent.name,exact:true}).click();await page.getByRole('dialog').waitFor();await page.keyboard.press('Escape');
 
  await page.getByLabel('MRP planning location').selectOption('provo');
  await page.getByLabel('Search MRP components').fill('pepperoni');
@@ -89,13 +89,11 @@ try {
  await page.evaluate(()=>window.fixtureState.setError('Simulated refresh failure'));
  await page.getByRole('alert').waitFor();assert.equal(await page.getByRole('checkbox',{name:'Select all visible MRP items'}).isEnabled(),true,'read-only selection works even with stale data');
  await page.getByRole('button',{name:'Refresh',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[role="alert"]'));
- for(const width of [1920,1600,1440,960,768,390,360]){
+ for(const width of [1440,960,768,390,360]){
   await page.setViewportSize({width,height:1000});
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const overflowDetail=await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(el=>!el.closest('.mrpw-table-scroll,.mrpw-detail-scroll,.table-scroll')&&el.getBoundingClientRect().right>innerWidth+1).map(el=>({name:el.className||el.tagName,right:Math.round(el.getBoundingClientRect().right),width:Math.round(el.getBoundingClientRect().width)})).sort((a,b)=>b.right-a.right).slice(0,3));
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'overflow at '+width+' '+await page.evaluate(()=>JSON.stringify({scroll:document.documentElement.scrollWidth,x:scrollX,body:document.body.getBoundingClientRect().width,boxes:[...document.querySelectorAll('.main-area,.topbar,.page-wrap,.mrpw,.mrpw-plan-panel')].map(e=>[e.className,e.clientWidth,e.scrollWidth])}))+': '+JSON.stringify(overflowDetail));
-  assert.equal(await planScroll.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'no sideways plan scrolling at '+width);
-  assert.equal(await table.locator('tbody tr').first().evaluate(el=>el.getBoundingClientRect().width<=el.closest('.mrpw-table-scroll').clientWidth+1),true,'each item fits its container at '+width);
   assert.equal(await reviewDrafts.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;}),true,'review button fits at '+width);
   await page.screenshot({path:output+'/requirements-'+width+'.png',fullPage:true});
  }
