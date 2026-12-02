@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {X,ScanLine} from 'lucide-react';
 import {decodeCode128Image} from './scanCode128';
-export function CameraScanner({onClose,onResult}:{onClose:()=>void;onResult:(value:string)=>void}){
+export function CameraScanner({onClose,onResult,title="Scan an item label"}:{onClose:()=>void;onResult:(value:string)=>void;title?:string}){
  const video=useRef<HTMLVideoElement>(null),result=useRef(onResult);result.current=onResult;const [message,setMessage]=useState('Starting camera…');
  useEffect(()=>{let stream:MediaStream|undefined,stopped=false,timer:ReturnType<typeof setTimeout>|undefined;const stop=()=>{stopped=true;if(timer)clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());};
  const start=async()=>{try{
@@ -17,5 +17,5 @@ export function CameraScanner({onClose,onResult}:{onClose:()=>void;onResult:(val
   }catch{}if(!stopped)timer=setTimeout(scan,300);};void scan();
  }catch(e){if(!stopped)setMessage((e as Error).name==='NotAllowedError'?'Camera permission was denied. Allow camera access in your browser settings, or enter the barcode manually.':'Could not start the camera. Close other camera apps and retry, or enter the barcode manually.');}};void start();return stop;
  },[]);
- return <div className="modal-backdrop" style={{zIndex:2000}}><div className="modal camera-modal" role="dialog" aria-label="Scan a barcode"><button className="modal-x" aria-label="Close camera" onClick={onClose}><X size={18}/></button><h2>Scan an item label</h2><video ref={video} muted playsInline style={{width:'100%',maxHeight:'55vh',objectFit:'contain'}}/><p className="camera-message" role="status"><ScanLine size={16}/>{message}</p><button className="button secondary full" onClick={onClose}>Close scanner</button></div></div>;
+ return <div className="modal-backdrop" style={{zIndex:2000}}><div className="modal camera-modal" role="dialog" aria-label="Scan a barcode"><button className="modal-x" aria-label="Close camera" onClick={onClose}><X size={18}/></button><h2>{title}</h2><video ref={video} muted playsInline style={{width:'100%',maxHeight:'55vh',objectFit:'contain'}}/><p className="camera-message" role="status"><ScanLine size={16}/>{message}</p><button className="button secondary full" onClick={onClose}>Close scanner</button></div></div>;
 }
