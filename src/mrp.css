@@ -317,7 +317,7 @@
 .mrpw-item small, .mrpw-item-role { font-size: 12px; }
 .mrpw-item-icon { width: 30px; height: 30px; }
 .mrpw-cell-note, .mrpw-selection-reason { font-size: 12px; }
-.mrpw-week-cell { min-width: 100px; }
+.mrpw-week-cell { position: relative; min-width: 100px; }
 .mrpw-week-cell > b, .mrpw-lead-cell > b { font-size: 16px; }
 .mrpw-week-cell > small { font-size: 12px; margin-top: 4px; white-space: normal; min-width: 90px; }
 .mrpw-status { font-size: 12px; white-space: normal; }
