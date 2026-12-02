@@ -22,5 +22,5 @@ assert.equal(byLabel(tree,header).props.disabled,false);change(byLabel(tree,head
 change(byLabel(tree,sauce),false);tree=render();assert.equal(byLabel(tree,sauce).props.checked,false);assert.equal(byLabel(tree,header).props.checked,false);
 change(byLabel(tree,sauce),true);tree=render();assert.equal(byLabel(tree,sauce).props.checked,true);
 change(byLabel(tree,header),false);tree=render();assert.equal(byLabel(tree,sauce).props.checked,false);
-assert.ok(all(tree).filter(e=>e.type==='input'&&e.props.type==='checkbox'&&e.props.disabled).every(e=>!e.props.checked),'ineligible items stay unchecked');
+assert.equal(byLabel(tree,'Select Large Pepperoni Pizza for PO draft'),undefined,'made parent has no purchase checkbox');assert.ok(all(tree).some(e=>e.props?.className==='mrpw-selection-reason'&&e.props.children==='Make in house'));
 console.log('PASS: select-all, individual check/uncheck, deferred React updates and replay, deselect-all, and ineligible purchase guards.');

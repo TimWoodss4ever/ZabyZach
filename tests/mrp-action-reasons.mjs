@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {calculateMrp} from '../src/sharedMrp.ts';
+import {purchaseSelectionLabel,purchaseBlocker} from '../src/mrpWorkspaceLogic.ts';
+const d=JSON.parse(await readFile('tests/browser/fixture/fixture.json','utf8'));
+const plan=calculateMrp(d),before=JSON.stringify(plan),dataBefore=JSON.stringify(d);
+const parent=plan.rows.find(r=>r.location==='provo'&&r.item.sku==='2002');
+const buy=plan.rows.find(r=>r.location==='provo'&&r.item.sku==='1002');
+assert.equal(purchaseSelectionLabel(d,parent),'Make in house');assert.equal(purchaseSelectionLabel(d,buy),null);assert.equal(purchaseBlocker(d,buy),null);
+const covered={...buy,actions:[]};assert.equal(purchaseSelectionLabel(d,covered),'Stock covers demand');assert.equal(purchaseSelectionLabel(d,{...covered,gross:[0,0,0,0]}),'No demand');assert.equal(purchaseSelectionLabel(d,{...covered,gross:[0,0,0,0]},18),'Stock covers demand','covered recipe usage stays explained');
+assert.equal(purchaseSelectionLabel(d,{...buy,item:{...buy.item,active:false}}),'Item inactive');
+assert.equal(purchaseSelectionLabel(d,{...buy,item:{...buy.item,unit_cost:NaN}}),'Review unit cost');
+assert.equal(purchaseSelectionLabel({...d,purchaseDrafts:[{item_sku:buy.item.sku,location_id:buy.location}]},buy),'Draft to review');
+assert.equal(purchaseSelectionLabel({...d,suppliers:[]},buy),'Supplier setup needed');
+assert.equal(JSON.stringify(plan),before);assert.equal(JSON.stringify(d),dataBefore);assert.equal(JSON.stringify(calculateMrp(d)),before,'explanations do not change planning or purchase eligibility');
+console.log('PASS: explicit make/covered/no-demand/inactive/cost/draft/supplier explanations, eligible purchase selectors preserved, no plan or inventory mutations.');

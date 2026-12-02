@@ -28,6 +28,7 @@ try {
  assert.equal(await page.locator('.mrpw-banner-symbol').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(9, 46, 83)','matches app navy');
  await page.screenshot({path:output+'/requirements-desktop.png',fullPage:true});
  await page.getByRole('button',{name:'Daily',exact:true}).click();await page.getByRole('button',{name:'Next week',exact:true}).click();assert.match(await page.locator('.mrpw-period-controls').innerText(),/Week 2/);assert.equal(await page.locator('.mrpw-table thead th').count(),13);await page.getByRole('button',{name:'Weekly',exact:true}).click();
+ const madeShortage=table.locator('tr[data-item-sku="2002"]');assert.equal(await madeShortage.getByRole('checkbox').count(),0);assert.match(await madeShortage.innerText(),/Make in house/);await madeShortage.getByRole('button',{name:'Open Production for Large Pepperoni Pizza',exact:true}).click();assert.equal(await page.evaluate(()=>window.qaLog.filter(value=>value==='production').length),1,'made shortage routes to production without creating a purchase');
  const selectAll=page.getByRole('checkbox',{name:'Select all eligible visible purchase suggestions'});
  const reviewDrafts=page.getByRole('button',{name:/Review PO drafts/});
  await selectAll.check();assert.equal(await selectAll.isChecked(),true);assert.equal(await reviewDrafts.isEnabled(),true);
@@ -56,7 +57,7 @@ try {
  await page.getByRole('button',{name:/^Create \d+ supplier drafts?$/}).click();
  assert.match(await page.evaluate(()=>window.qaPurchase.orders[0].notes),/routine replenishment/);
  await page.waitForFunction(()=>window.qaLog.some(value=>Array.isArray(value)&&value.includes('1002')));
- assert.equal(await page.getByRole('dialog').count(),0);assert.equal(await sauce.isDisabled(),true,'existing draft cannot be selected twice');
+ assert.equal(await page.getByRole('dialog').count(),0);assert.equal(await sauce.count(),0,'existing draft is explained rather than showing a dead checkbox');assert.match(await table.locator('tr[data-item-sku="1002"]').innerText(),/Draft to review/);
  await page.getByRole('tab',{name:'Recipes & BOMs',exact:true}).click();
  await page.locator('.mrpw-parent-list button').filter({hasText:'Large Pepperoni Pizza'}).click();
  assert.match(await page.locator('.mrpw-recipe-detail').innerText(),/House-made dough ball/);
@@ -74,7 +75,7 @@ try {
  const quietParent=catalog.items.find(item=>catalog.bom.some(line=>line.parent_sku===item.sku));
  const quietRow=table.locator('tr[data-item-sku="'+quietParent.sku+'"]');
  assert.match(await quietRow.innerText(),/No demand/);
- assert.equal(await quietRow.getByRole('checkbox').isEnabled(),false,'display-only quiet parent cannot create a purchase');
+ assert.equal(await quietRow.getByRole('checkbox').count(),0,'quiet parent has no purchase selector');assert.match(await quietRow.innerText(),/Make in house/);assert.equal(await quietRow.getByRole('button',{name:/Open Production for/}).count(),0,'no production action for zero demand');assert.equal(await page.getByRole('checkbox',{name:'Select all eligible visible purchase suggestions'}).count(),0,'no select-all checkbox when nothing is purchasable');
  await page.getByRole('button',{name:'View plan for '+quietParent.name,exact:true}).click();await page.getByRole('dialog').waitFor();await page.keyboard.press('Escape');
 
  await page.getByLabel('MRP planning location').selectOption('provo');
@@ -103,7 +104,7 @@ try {
  await page.getByLabel('Filter MRP requirements').selectOption('demand');
  const coveredCheese=table.locator('tr[data-item-sku="1003"]');
  await coveredCheese.waitFor();
- assert.match(await coveredCheese.innerText(),/24/);assert.match(await coveredCheese.innerText(),/Order recipe demand/);assert.match(await coveredCheese.innerText(),/Covered by prepared stock/);assert.equal(await coveredCheese.getByRole('checkbox').isEnabled(),false);
+ assert.match(await coveredCheese.innerText(),/24/);assert.match(await coveredCheese.innerText(),/Order recipe demand/);assert.match(await coveredCheese.innerText(),/Covered by prepared stock/);assert.equal(await coveredCheese.getByRole('checkbox').count(),0);assert.match(await coveredCheese.innerText(),/Stock covers demand/);
  await page.getByRole('button',{name:'Daily',exact:true}).click();for(let n=0;n<3&&await page.getByRole('button',{name:'Previous week',exact:true}).isEnabled();n++)await page.getByRole('button',{name:'Previous week',exact:true}).click();for(let n=0;n<3;n++)await page.getByRole('button',{name:'Next week',exact:true}).click();assert.match(await coveredCheese.innerText(),/24/);
  await coveredCheese.locator('.mrpw-item').click();assert.match(await page.getByRole('dialog').innerText(),/Order recipe demand: 24 oz/);await page.keyboard.press('Escape');
  assert.deepEqual(errors,[],'no client-side runtime errors');
